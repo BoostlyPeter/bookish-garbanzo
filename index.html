@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anbudsregistret — Forsen</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --forsen-wine:       #8C1D40;
+    --forsen-wine-dark:  #6B1530;
+    --forsen-wine-light: #A82854;
+    --forsen-cranberry:  #C4385A;
+    --forsen-blush:      #F9E8ED;
+    --forsen-blush-deep: #F0D0DA;
+
+    --slate-950: #0C1018;
+    --slate-800: #1E293B;
+    --slate-700: #334155;
+    --slate-600: #475569;
+    --slate-500: #64748B;
+    --slate-400: #94A3B8;
+    --slate-300: #CBD5E1;
+    --slate-200: #E2E8F0;
+    --slate-100: #F1F5F9;
+    --slate-50:  #F8FAFC;
+    --white:     #FFFFFF;
+
+    --surface-page: #F5F3F0;
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body:    'DM Sans', system-ui, sans-serif;
+
+    --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+    --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
+    --sp-12: 48px; --sp-16: 64px;
+
+    --r-sm: 6px; --r-md: 10px; --r-lg: 16px; --r-xl: 24px;
+
+    --shadow-sm: 0 1px 3px rgba(12,16,24,.06), 0 1px 2px rgba(12,16,24,.04);
+    --shadow-md: 0 4px 6px -1px rgba(12,16,24,.07), 0 2px 4px -2px rgba(12,16,24,.05);
+    --shadow-lg: 0 10px 15px -3px rgba(12,16,24,.08), 0 4px 6px -4px rgba(12,16,24,.04);
+    --shadow-xl: 0 20px 25px -5px rgba(12,16,24,.08), 0 8px 10px -6px rgba(12,16,24,.04);
+
+    --ease-out: cubic-bezier(.2, .8, .2, 1);
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--surface-page);
+    color: var(--slate-800);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .page-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: var(--sp-8) var(--sp-6);
+    width: 100%;
+    animation: fadeUp .5s var(--ease-out) both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    text-align: center;
+    padding: var(--sp-16) var(--sp-6) var(--sp-12);
+  }
+
+  .hero__icon {
+    width: 64px; height: 64px;
+    background: var(--forsen-wine);
+    border-radius: var(--r-lg);
+    display: grid; place-items: center;
+    margin: 0 auto var(--sp-6);
+    box-shadow: var(--shadow-lg);
+  }
+  .hero__icon svg { width: 32px; height: 32px; }
+
+  .hero__title {
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: var(--slate-950);
+    letter-spacing: -.03em;
+    line-height: 1.15;
+    margin-bottom: var(--sp-3);
+  }
+
+  .hero__subtitle {
+    font-size: 1.05rem;
+    color: var(--slate-500);
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  /* ─── CARDS GRID ─── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-6);
+    margin-bottom: var(--sp-12);
+  }
+
+  @media (max-width: 640px) {
+    .cards-grid { grid-template-columns: 1fr; }
+  }
+
+  .landing-card {
+    background: var(--white);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-sm);
+    padding: var(--sp-8) var(--sp-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    text-decoration: none;
+    color: inherit;
+    transition: all .25s var(--ease-out);
+    border: 1.5px solid transparent;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .landing-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-xl);
+    border-color: var(--forsen-blush-deep);
+  }
+
+  .landing-card__icon {
+    width: 48px; height: 48px;
+    border-radius: var(--r-md);
+    display: grid; place-items: center;
+    flex-shrink: 0;
+  }
+  .landing-card__icon svg { width: 24px; height: 24px; }
+
+  .landing-card__icon--wine {
+    background: var(--forsen-blush);
+    color: var(--forsen-wine);
+  }
+  .landing-card__icon--blue {
+    background: #DBEAFE;
+    color: #2563EB;
+  }
+  .landing-card__icon--teal {
+    background: #F0FDFA;
+    color: #0F766E;
+  }
+
+  .landing-card__title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--slate-950);
+    letter-spacing: -.01em;
+  }
+
+  .landing-card__desc {
+    font-size: .88rem;
+    color: var(--slate-500);
+    line-height: 1.6;
+    flex: 1;
+  }
+
+  .landing-card__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--forsen-wine);
+    transition: gap .2s var(--ease-out);
+  }
+  .landing-card__cta svg { width: 16px; height: 16px; transition: transform .2s var(--ease-out); }
+  .landing-card:hover .landing-card__cta svg { transform: translateX(3px); }
+
+  /* ─── QUOTE BANNER ─── */
+  .quote-banner {
+    background: var(--white);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-sm);
+    padding: var(--sp-6) var(--sp-8);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-6);
+    flex-wrap: wrap;
+    margin-bottom: var(--sp-8);
+    border: 1.5px solid var(--slate-200);
+  }
+
+  .quote-banner__text {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+  }
+
+  .quote-banner__icon {
+    width: 40px; height: 40px;
+    background: #FEF9C3;
+    border-radius: var(--r-md);
+    display: grid; place-items: center;
+    flex-shrink: 0;
+    color: #CA8A04;
+  }
+  .quote-banner__icon svg { width: 20px; height: 20px; }
+
+  .quote-banner__label {
+    font-weight: 600;
+    color: var(--slate-800);
+    font-size: .92rem;
+  }
+
+  .quote-banner__sub {
+    font-size: .82rem;
+    color: var(--slate-500);
+    margin-top: 2px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-3) var(--sp-5);
+    border-radius: var(--r-sm);
+    font-family: var(--font-body);
+    font-size: .85rem;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    transition: all .2s var(--ease-out);
+    white-space: nowrap;
+    text-decoration: none;
+    line-height: 1.5;
+  }
+  .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  .btn-primary {
+    background: var(--forsen-wine);
+    color: var(--white);
+  }
+  .btn-primary:hover { background: var(--forsen-wine-dark); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+
+  .btn-secondary {
+    background: var(--slate-100);
+    color: var(--slate-700);
+  }
+  .btn-secondary:hover { background: var(--slate-200); }
+
+  /* ─── FOOTER ─── */
+  .page-footer {
+    text-align: center;
+    padding: var(--sp-6);
+    font-size: .78rem;
+    color: var(--slate-400);
+  }
+</style>
+</head>
+<body>
+
+<div class="page-wrapper">
+
+  <!-- ═══════════ HERO ═══════════ -->
+  <div class="hero">
+    <div class="hero__icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+        <polyline points="14,2 14,8 20,8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/>
+        <polyline points="10,9 9,9 8,9"/>
+      </svg>
+    </div>
+    <h1 class="hero__title">Anbudsregistret</h1>
+    <p class="hero__subtitle">Forsens nya plattform för anbudshantering — mockups, granskning och offert.</p>
+  </div>
+
+  <!-- ═══════════ MOCKUP CARDS ═══════════ -->
+  <div class="cards-grid">
+
+    <a href="anbudsregistret.html" class="landing-card">
+      <div class="landing-card__icon landing-card__icon--wine">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7"/>
+          <rect x="14" y="3" width="7" height="7"/>
+          <rect x="3" y="14" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/>
+        </svg>
+      </div>
+      <div class="landing-card__title">Anbudsregistret</div>
+      <div class="landing-card__desc">Registret med sökning, filterchips, statistik och sidopanel för att skapa och redigera anbud.</div>
+      <div class="landing-card__cta">
+        Öppna mockup
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg>
+      </div>
+    </a>
+
+    <a href="pabliq-upphandlingar.html" class="landing-card">
+      <div class="landing-card__icon landing-card__icon--teal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="16,3 21,3 21,8"/>
+          <line x1="4" y1="20" x2="21" y2="3"/>
+          <polyline points="21,16 21,21 16,21"/>
+          <line x1="15" y1="15" x2="21" y2="21"/>
+          <line x1="4" y1="4" x2="9" y2="9"/>
+        </svg>
+      </div>
+      <div class="landing-card__title">E-post-granskare</div>
+      <div class="landing-card__desc">Svepgränssnitt för att granska Pabliq och annan inkommande information om offertförfrågningar.</div>
+      <div class="landing-card__cta">
+        Öppna mockup
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg>
+      </div>
+    </a>
+
+  </div>
+
+  <!-- ═══════════ QUOTE LINK ═══════════ -->
+  <a href="Anbudsregistret-Offert.html" class="quote-banner" style="text-decoration:none;">
+    <div class="quote-banner__text">
+      <div class="quote-banner__icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+          <polyline points="14,2 14,8 20,8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+          <polyline points="10,9 9,9 8,9"/>
+        </svg>
+      </div>
+      <div>
+        <div class="quote-banner__label">Offert — Anbudsregistret</div>
+        <div class="quote-banner__sub">Komplett offertdokument med prisförslag, tidsplan och teknisk beskrivning</div>
+      </div>
+    </div>
+    <span class="btn btn-secondary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15,3 21,3 21,9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      Visa offert
+    </span>
+  </a>
+
+</div>
+
+<footer class="page-footer">Forsen &mdash; Anbudsregistret 2026</footer>
+
+</body>
+</html>

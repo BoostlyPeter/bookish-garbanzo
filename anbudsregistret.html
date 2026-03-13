@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anbudsregistret — Forsen</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+  /* ─── RESET & TOKENS ─── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    /* Forsen brand palette */
+    --forsen-wine:       #8C1D40;
+    --forsen-wine-dark:  #6B1530;
+    --forsen-wine-light: #A82854;
+    --forsen-cranberry:  #C4385A;
+    --forsen-blush:      #F9E8ED;
+    --forsen-blush-deep: #F0D0DA;
+
+    /* Neutrals */
+    --slate-950:  #0C1018;
+    --slate-800:  #1E293B;
+    --slate-700:  #334155;
+    --slate-600:  #475569;
+    --slate-500:  #64748B;
+    --slate-400:  #94A3B8;
+    --slate-300:  #CBD5E1;
+    --slate-200:  #E2E8F0;
+    --slate-100:  #F1F5F9;
+    --slate-50:   #F8FAFC;
+    --white:      #FFFFFF;
+
+    /* Semantic */
+    --success:       #16A34A;
+    --success-bg:    #DCFCE7;
+    --warning:       #CA8A04;
+    --warning-bg:    #FEF9C3;
+    --info:          #2563EB;
+    --info-bg:       #DBEAFE;
+    --danger:        #DC2626;
+    --danger-bg:     #FEE2E2;
+
+    /* Surfaces */
+    --surface-page:  #F5F3F0;
+    --surface-card:  var(--white);
+    --surface-inset: var(--slate-50);
+
+    /* Type */
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body:    'DM Sans', system-ui, sans-serif;
+
+    /* Spacing scale */
+    --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+    --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
+    --sp-12: 48px; --sp-16: 64px;
+
+    /* Radius */
+    --r-sm: 6px; --r-md: 10px; --r-lg: 16px; --r-xl: 24px;
+
+    /* Shadows */
+    --shadow-xs:  0 1px 2px rgba(12,16,24,.04);
+    --shadow-sm:  0 1px 3px rgba(12,16,24,.06), 0 1px 2px rgba(12,16,24,.04);
+    --shadow-md:  0 4px 6px -1px rgba(12,16,24,.07), 0 2px 4px -2px rgba(12,16,24,.05);
+    --shadow-lg:  0 10px 15px -3px rgba(12,16,24,.08), 0 4px 6px -4px rgba(12,16,24,.04);
+    --shadow-xl:  0 20px 25px -5px rgba(12,16,24,.08), 0 8px 10px -6px rgba(12,16,24,.04);
+
+    /* Transitions */
+    --ease-out: cubic-bezier(.2, .8, .2, 1);
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--surface-page);
+    color: var(--slate-800);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  /* ─── SPFX WRAPPER ─── */
+  .spfx-webpart {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: var(--sp-6);
+    animation: fadeUp .5s var(--ease-out) both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── HEADER BAR ─── */
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-4);
+    padding: var(--sp-5) var(--sp-6);
+    background: var(--white);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: var(--sp-6);
+    flex-wrap: wrap;
+  }
+
+  .app-header__brand {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+  }
+
+  .app-header__logo {
+    width: 40px;
+    height: 40px;
+    background: var(--forsen-wine);
+    border-radius: var(--r-md);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .app-header__logo svg { width: 22px; height: 22px; }
+
+  .app-header__title {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--slate-950);
+    letter-spacing: -.02em;
+  }
+
+  .app-header__subtitle {
+    font-size: .8rem;
+    color: var(--slate-500);
+    margin-top: 1px;
+    font-weight: 400;
+  }
+
+  .app-header__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    flex-wrap: wrap;
+  }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-2) var(--sp-4);
+    border-radius: var(--r-sm);
+    font-family: var(--font-body);
+    font-size: .835rem;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    transition: all .2s var(--ease-out);
+    white-space: nowrap;
+    text-decoration: none;
+    line-height: 1.5;
+  }
+
+  .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  .btn-primary {
+    background: var(--forsen-wine);
+    color: var(--white);
+    padding: var(--sp-3) var(--sp-5);
+  }
+  .btn-primary:hover { background: var(--forsen-wine-dark); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+
+  .btn-secondary {
+    background: var(--slate-100);
+    color: var(--slate-700);
+    padding: var(--sp-3) var(--sp-5);
+  }
+  .btn-secondary:hover { background: var(--slate-200); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--slate-600);
+    padding: var(--sp-2) var(--sp-3);
+  }
+  .btn-ghost:hover { background: var(--slate-100); color: var(--slate-800); }
+
+  .btn-danger {
+    background: var(--danger-bg);
+    color: var(--danger);
+    padding: var(--sp-3) var(--sp-5);
+  }
+  .btn-danger:hover { background: #fca5a5; }
+
+  .btn-success {
+    background: var(--success);
+    color: var(--white);
+    padding: var(--sp-3) var(--sp-5);
+  }
+  .btn-success:hover { background: #15803d; }
+
+  .btn-icon {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border-radius: var(--r-sm);
+    background: var(--slate-100);
+    border: none;
+    cursor: pointer;
+    color: var(--slate-600);
+    transition: all .15s var(--ease-out);
+  }
+  .btn-icon:hover { background: var(--slate-200); color: var(--slate-800); }
+  .btn-icon svg { width: 18px; height: 18px; }
+
+  /* ─── TOOLBAR ─── */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    margin-bottom: var(--sp-4);
+    flex-wrap: wrap;
+  }
+
+  .toolbar__search {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+    max-width: 380px;
+  }
+
+  .toolbar__search svg {
+    position: absolute;
+    left: var(--sp-3);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    color: var(--slate-400);
+    pointer-events: none;
+  }
+
+  .toolbar__search input {
+    width: 100%;
+    padding: var(--sp-2) var(--sp-4) var(--sp-2) 36px;
+    border: 1.5px solid var(--slate-200);
+    border-radius: var(--r-sm);
+    font-family: var(--font-body);
+    font-size: .835rem;
+    background: var(--white);
+    color: var(--slate-800);
+    transition: border-color .15s, box-shadow .15s;
+    height: 38px;
+  }
+  .toolbar__search input::placeholder { color: var(--slate-400); }
+  .toolbar__search input:focus {
+    outline: none;
+    border-color: var(--forsen-wine);
+    box-shadow: 0 0 0 3px rgba(140,29,64,.1);
+  }
+
+  .filter-group {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    padding: var(--sp-1) var(--sp-3);
+    border-radius: 100px;
+    font-size: .78rem;
+    font-weight: 500;
+    border: 1.5px solid var(--slate-200);
+    background: var(--white);
+    color: var(--slate-600);
+    cursor: pointer;
+    transition: all .15s var(--ease-out);
+    height: 32px;
+  }
+  .filter-chip:hover { border-color: var(--slate-300); background: var(--slate-50); }
+  .filter-chip.active {
+    border-color: var(--forsen-wine);
+    background: var(--forsen-blush);
+    color: var(--forsen-wine);
+  }
+  .filter-chip__count {
+    background: var(--slate-200);
+    color: var(--slate-600);
+    font-size: .7rem;
+    padding: 1px 6px;
+    border-radius: 100px;
+    font-weight: 600;
+  }
+  .filter-chip.active .filter-chip__count {
+    background: var(--forsen-wine);
+    color: var(--white);
+  }
+
+  .toolbar__right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+
+  .record-count {
+    font-size: .78rem;
+    color: var(--slate-500);
+    padding-right: var(--sp-2);
+  }
+
+  /* ─── DATA TABLE ─── */
+  .table-card {
+    background: var(--white);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .data-table thead th {
+    padding: var(--sp-3) var(--sp-4);
+    text-align: left;
+    font-size: .75rem;
+    font-weight: 600;
+    color: var(--slate-500);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    background: var(--slate-50);
+    border-bottom: 1.5px solid var(--slate-200);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: color .15s;
+  }
+  .data-table thead th:hover { color: var(--slate-800); }
+  .data-table thead th svg {
+    width: 12px; height: 12px;
+    vertical-align: middle;
+    margin-left: 2px;
+    opacity: .4;
+  }
+
+  .data-table tbody tr {
+    border-bottom: 1px solid var(--slate-100);
+    transition: background .12s var(--ease-out);
+    cursor: pointer;
+  }
+  .data-table tbody tr:last-child { border-bottom: none; }
+  .data-table tbody tr:hover { background: var(--forsen-blush); }
+
+  .data-table td {
+    padding: var(--sp-3) var(--sp-4);
+    font-size: .835rem;
+    color: var(--slate-700);
+    vertical-align: middle;
+  }
+
+  /* Status badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: .73rem;
+    font-weight: 600;
+    letter-spacing: .01em;
+    white-space: nowrap;
+  }
+  .badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .badge--ohanterad {
+    background: var(--warning-bg);
+    color: var(--warning);
+  }
+  .badge--ohanterad::before { background: var(--warning); }
+
+  .badge--startad {
+    background: var(--success-bg);
+    color: var(--success);
+  }
+  .badge--startad::before { background: var(--success); }
+
+  .badge--inlamnad {
+    background: var(--info-bg);
+    color: var(--info);
+  }
+  .badge--inlamnad::before { background: var(--info); }
+
+  .badge--arkiverad {
+    background: var(--slate-100);
+    color: var(--slate-500);
+  }
+  .badge--arkiverad::before { background: var(--slate-400); }
+
+  .badge--erhallen {
+    background: #F0FDFA;
+    color: #0F766E;
+  }
+  .badge--erhallen::before { background: #0F766E; }
+
+  /* Checkmark/cross icons in table */
+  .bool-yes { color: var(--success); }
+  .bool-no  { color: var(--slate-300); }
+
+  .ombud-avatar {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+
+  .ombud-avatar__circle {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--forsen-blush-deep);
+    color: var(--forsen-wine);
+    font-size: .68rem;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .table-link {
+    color: var(--forsen-wine);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .table-link:hover { text-decoration: underline; }
+
+  .table-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--sp-3) var(--sp-4);
+    border-top: 1px solid var(--slate-100);
+    font-size: .8rem;
+    color: var(--slate-500);
+  }
+
+  .table-pagination__pages {
+    display: flex;
+    gap: var(--sp-1);
+  }
+
+  .page-btn {
+    width: 32px; height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--r-sm);
+    border: none;
+    background: transparent;
+    color: var(--slate-600);
+    font-size: .8rem;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all .12s;
+  }
+  .page-btn:hover { background: var(--slate-100); }
+  .page-btn.active {
+    background: var(--forsen-wine);
+    color: var(--white);
+  }
+
+  /* ─── STATS ROW ─── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--sp-4);
+    margin-bottom: var(--sp-6);
+  }
+
+  .stat-card {
+    background: var(--white);
+    border-radius: var(--r-lg);
+    padding: var(--sp-5);
+    box-shadow: var(--shadow-xs);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    transition: box-shadow .2s, transform .2s;
+  }
+  .stat-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+
+  .stat-card__label {
+    font-size: .75rem;
+    color: var(--slate-500);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+  }
+
+  .stat-card__value {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: var(--slate-950);
+    line-height: 1.2;
+  }
+
+  .stat-card__trend {
+    font-size: .75rem;
+    color: var(--success);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .stat-card__trend svg { width: 14px; height: 14px; }
+
+  .stat-card--accent {
+    background: var(--forsen-wine);
+    color: var(--white);
+  }
+  .stat-card--accent .stat-card__label { color: rgba(255,255,255,.7); }
+  .stat-card--accent .stat-card__value { color: var(--white); }
+  .stat-card--accent .stat-card__trend { color: #FCA5A5; }
+
+  /* ─── PANELS / FORMS ─── */
+  .panel-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(12,16,24,.35);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s var(--ease-out);
+  }
+  .panel-overlay.open { opacity: 1; pointer-events: all; }
+
+  .side-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: min(680px, 92vw);
+    height: 100vh;
+    background: var(--white);
+    z-index: 110;
+    transform: translateX(100%);
+    transition: transform .35s var(--ease-out);
+    display: flex;
+    flex-direction: column;
+    box-shadow: -8px 0 40px rgba(12,16,24,.12);
+  }
+  .side-panel.open { transform: translateX(0); }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--sp-5) var(--sp-6);
+    border-bottom: 1px solid var(--slate-200);
+    flex-shrink: 0;
+  }
+
+  .panel-header__left {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+  }
+
+  .panel-header__title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--slate-950);
+  }
+
+  .panel-header__badge {
+    font-size: .72rem;
+    padding: 2px 8px;
+    border-radius: 100px;
+    font-weight: 600;
+  }
+
+  .panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--sp-6);
+  }
+
+  .panel-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--sp-4) var(--sp-6);
+    border-top: 1px solid var(--slate-200);
+    background: var(--slate-50);
+    flex-shrink: 0;
+    gap: var(--sp-3);
+  }
+
+  .panel-footer__left { display: flex; gap: var(--sp-2); }
+  .panel-footer__right { display: flex; gap: var(--sp-2); }
+
+  /* ─── FORM ELEMENTS ─── */
+  .form-section {
+    margin-bottom: var(--sp-6);
+  }
+
+  .form-section__heading {
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--slate-500);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    margin-bottom: var(--sp-4);
+    padding-bottom: var(--sp-2);
+    border-bottom: 1.5px solid var(--slate-100);
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  .form-section__heading svg { width: 16px; height: 16px; opacity: .5; }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-4) var(--sp-6);
+  }
+
+  .form-grid--single { grid-template-columns: 1fr; }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+  }
+
+  .form-field--full { grid-column: 1 / -1; }
+
+  .form-label {
+    font-size: .8rem;
+    font-weight: 500;
+    color: var(--slate-700);
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+  }
+
+  .form-label .required {
+    color: var(--forsen-cranberry);
+    font-weight: 700;
+  }
+
+  .form-input,
+  .form-select,
+  .form-textarea {
+    padding: var(--sp-2) var(--sp-3);
+    border: 1.5px solid var(--slate-200);
+    border-radius: var(--r-sm);
+    font-family: var(--font-body);
+    font-size: .85rem;
+    color: var(--slate-800);
+    background: var(--white);
+    transition: border-color .15s, box-shadow .15s;
+    height: 40px;
+  }
+
+  .form-textarea {
+    height: auto;
+    min-height: 90px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  .form-input::placeholder,
+  .form-textarea::placeholder { color: var(--slate-400); }
+
+  .form-input:focus,
+  .form-select:focus,
+  .form-textarea:focus {
+    outline: none;
+    border-color: var(--forsen-wine);
+    box-shadow: 0 0 0 3px rgba(140,29,64,.08);
+  }
+
+  .form-select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2364748B' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 6l3.5 4 3.5-4z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 32px;
+    cursor: pointer;
+  }
+
+  .form-hint {
+    font-size: .72rem;
+    color: var(--slate-400);
+    margin-top: 1px;
+  }
+
+  /* Toggle switch */
+  .toggle-field {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    padding-top: var(--sp-2);
+  }
+
+  .toggle {
+    position: relative;
+    width: 42px;
+    height: 24px;
+    background: var(--slate-300);
+    border-radius: 100px;
+    cursor: pointer;
+    transition: background .2s;
+    flex-shrink: 0;
+    border: none;
+  }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    background: var(--white);
+    border-radius: 50%;
+    transition: transform .2s var(--ease-out);
+    box-shadow: 0 1px 3px rgba(0,0,0,.15);
+  }
+  .toggle.active { background: var(--forsen-wine); }
+  .toggle.active::after { transform: translateX(18px); }
+
+  .toggle-label { font-size: .85rem; color: var(--slate-700); }
+
+  /* Beställare with + Ny button */
+  .field-with-action {
+    display: flex;
+    gap: var(--sp-2);
+  }
+  .field-with-action .form-select,
+  .field-with-action .form-input { flex: 1; }
+
+  .btn-field-action {
+    height: 40px;
+    padding: 0 var(--sp-3);
+    border: 1.5px dashed var(--slate-300);
+    background: var(--slate-50);
+    border-radius: var(--r-sm);
+    color: var(--slate-500);
+    font-size: .8rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+    white-space: nowrap;
+    transition: all .15s;
+    font-family: var(--font-body);
+  }
+  .btn-field-action:hover {
+    border-color: var(--forsen-wine);
+    color: var(--forsen-wine);
+    background: var(--forsen-blush);
+  }
+  .btn-field-action svg { width: 14px; height: 14px; }
+
+  /* Edit view read-only header */
+  .edit-hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-4);
+    padding: var(--sp-5);
+    background: var(--surface-inset);
+    border-radius: var(--r-md);
+    margin-bottom: var(--sp-6);
+  }
+
+  .edit-hero__item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .edit-hero__label {
+    font-size: .72rem;
+    font-weight: 600;
+    color: var(--slate-500);
+    text-transform: uppercase;
+    letter-spacing: .03em;
+  }
+
+  .edit-hero__value {
+    font-size: .9rem;
+    color: var(--slate-800);
+    font-weight: 500;
+  }
+
+  /* ─── EMPTY STATE ─── */
+  .empty-state {
+    padding: var(--sp-16) var(--sp-8);
+    text-align: center;
+    color: var(--slate-500);
+  }
+  .empty-state svg { width: 48px; height: 48px; color: var(--slate-300); margin-bottom: var(--sp-4); }
+  .empty-state p { font-size: .9rem; }
+
+  /* ─── TOAST / NOTIFICATION ─── */
+  .toast {
+    position: fixed;
+    bottom: var(--sp-6);
+    right: var(--sp-6);
+    background: var(--slate-800);
+    color: var(--white);
+    padding: var(--sp-3) var(--sp-5);
+    border-radius: var(--r-md);
+    font-size: .85rem;
+    font-weight: 500;
+    box-shadow: var(--shadow-xl);
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    z-index: 200;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all .35s var(--ease-out);
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast svg { width: 18px; height: 18px; }
+  .toast--success { background: var(--success); }
+  .toast--error   { background: var(--danger); }
+
+  /* ─── ROW ACTIONS ─── */
+  .row-actions {
+    display: flex;
+    gap: var(--sp-1);
+    opacity: 0;
+    transition: opacity .15s;
+  }
+  .data-table tbody tr:hover .row-actions { opacity: 1; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .edit-hero { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 600px) {
+    .spfx-webpart { padding: var(--sp-3); }
+    .app-header { padding: var(--sp-3) var(--sp-4); }
+    .stats-row { grid-template-columns: 1fr; }
+    .side-panel { width: 100vw; }
+    .data-table { font-size: .78rem; }
+    .data-table td, .data-table thead th { padding: var(--sp-2) var(--sp-3); }
+  }
+
+  /* ─── SCROLLBAR ─── */
+  .panel-body::-webkit-scrollbar { width: 6px; }
+  .panel-body::-webkit-scrollbar-track { background: transparent; }
+  .panel-body::-webkit-scrollbar-thumb { background: var(--slate-300); border-radius: 100px; }
+  .panel-body::-webkit-scrollbar-thumb:hover { background: var(--slate-400); }
+
+  /* ─── SKELETON ─── */
+  .row-fade-in {
+    animation: rowIn .4s var(--ease-out) both;
+  }
+  .data-table tbody tr:nth-child(1)  { animation-delay: 0ms; }
+  .data-table tbody tr:nth-child(2)  { animation-delay: 30ms; }
+  .data-table tbody tr:nth-child(3)  { animation-delay: 60ms; }
+  .data-table tbody tr:nth-child(4)  { animation-delay: 90ms; }
+  .data-table tbody tr:nth-child(5)  { animation-delay: 120ms; }
+  .data-table tbody tr:nth-child(6)  { animation-delay: 150ms; }
+  .data-table tbody tr:nth-child(7)  { animation-delay: 180ms; }
+  .data-table tbody tr:nth-child(8)  { animation-delay: 210ms; }
+  .data-table tbody tr:nth-child(9)  { animation-delay: 240ms; }
+  .data-table tbody tr:nth-child(10) { animation-delay: 270ms; }
+  .data-table tbody tr:nth-child(11) { animation-delay: 300ms; }
+  .data-table tbody tr:nth-child(12) { animation-delay: 330ms; }
+
+  @keyframes rowIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Table overflow wrapper */
+  .table-scroll { overflow-x: auto; }
+</style>
+</head>
+<body>
+
+<div class="spfx-webpart" id="app">
+
+  <!-- ═══════════ HEADER ═══════════ -->
+  <header class="app-header">
+    <div class="app-header__brand">
+      <div class="app-header__logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+          <polyline points="14,2 14,8 20,8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+          <polyline points="10,9 9,9 8,9"/>
+        </svg>
+      </div>
+      <div>
+        <div class="app-header__title">Anbudsregistret</div>
+        <div class="app-header__subtitle">Forsen — Hantera anbud och upphandlingar</div>
+      </div>
+    </div>
+    <div class="app-header__actions">
+      <button class="btn btn-ghost" onclick="refreshList()" title="Uppdatera">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23,4 23,10 17,10"/><polyline points="1,20 1,14 7,14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+        Uppdatera
+      </button>
+      <button class="btn btn-primary" onclick="openNewPanel()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Lägg till anbud
+      </button>
+    </div>
+  </header>
+
+  <!-- ═══════════ STATS ═══════════ -->
+  <div class="stats-row">
+    <div class="stat-card stat-card--accent">
+      <div class="stat-card__label">Totalt antal anbud</div>
+      <div class="stat-card__value">1 002</div>
+      <div class="stat-card__trend">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23,6 13.5,15.5 8.5,10.5 1,18"/><polyline points="17,6 23,6 23,12"/></svg>
+        +12 denna månad
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__label">Ohanterade</div>
+      <div class="stat-card__value">14</div>
+      <div class="stat-card__trend" style="color:var(--warning);">Kräver åtgärd</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__label">Startade</div>
+      <div class="stat-card__value">3</div>
+      <div class="stat-card__trend">Pågående</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__label">Erhållna</div>
+      <div class="stat-card__value">847</div>
+      <div class="stat-card__trend" style="color:var(--success);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23,6 13.5,15.5 8.5,10.5 1,18"/><polyline points="17,6 23,6 23,12"/></svg>
+        84,5% erhållna
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ TOOLBAR ═══════════ -->
+  <div class="toolbar">
+    <div class="toolbar__search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Sök beställare, anbudsnamn…" id="searchInput" oninput="filterTable()">
+    </div>
+    <div class="filter-group">
+      <button class="filter-chip active" onclick="setFilter(this, 'all')">
+        Alla <span class="filter-chip__count">1002</span>
+      </button>
+      <button class="filter-chip" onclick="setFilter(this, 'ohanterad')">
+        Ohanterade <span class="filter-chip__count">14</span>
+      </button>
+      <button class="filter-chip" onclick="setFilter(this, 'startad')">
+        Startade <span class="filter-chip__count">3</span>
+      </button>
+      <button class="filter-chip" onclick="setFilter(this, 'inlamnad')">
+        Inlämnade <span class="filter-chip__count">138</span>
+      </button>
+      <button class="filter-chip" onclick="setFilter(this, 'erhallen')">
+        Erhållna <span class="filter-chip__count">847</span>
+      </button>
+    </div>
+    <div class="toolbar__right">
+      <span class="record-count">Visar <strong>15</strong> av <strong>1 002</strong></span>
+      <button class="btn-icon" title="Exportera">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════ TABLE ═══════════ -->
+  <div class="table-card">
+    <div class="table-scroll">
+      <table class="data-table" id="anbudTable">
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>Beställare</th>
+            <th>Anbudsnamn</th>
+            <th>AE</th>
+            <th>Ombud</th>
+            <th>Anbudsdatum</th>
+            <th>Inlämnat</th>
+            <th>Erhållet</th>
+            <th style="width:60px"></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+        </tbody>
+      </table>
+    </div>
+    <div class="table-pagination">
+      <span>Visar 1–15 av 1 002 anbud</span>
+      <div class="table-pagination__pages">
+        <button class="page-btn active">1</button>
+        <button class="page-btn">2</button>
+        <button class="page-btn">3</button>
+        <button class="page-btn">…</button>
+        <button class="page-btn">67</button>
+        <button class="page-btn" title="Nästa">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9,18 15,12 9,6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ OVERLAY ═══════════ -->
+<div class="panel-overlay" id="panelOverlay" onclick="closePanel()"></div>
+
+<!-- ═══════════ NEW ANBUD PANEL ═══════════ -->
+<div class="side-panel" id="newPanel">
+  <div class="panel-header">
+    <div class="panel-header__left">
+      <button class="btn-icon" onclick="closePanel()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <span class="panel-header__title">Nytt anbud</span>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-secondary" onclick="closePanel()">Avbryt</button>
+      <button class="btn btn-primary" onclick="saveNew()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20,6 9,17 4,12"/></svg>
+        Spara
+      </button>
+    </div>
+  </div>
+  <div class="panel-body">
+
+    <!-- Grunduppgifter -->
+    <div class="form-section">
+      <div class="form-section__heading">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+        Grunduppgifter
+      </div>
+      <div class="form-grid">
+        <div class="form-field">
+          <label class="form-label">Beställare <span class="required">*</span></label>
+          <div class="field-with-action">
+            <select class="form-select" id="newBestallare">
+              <option value="">Välj företag…</option>
+              <option>Knivsta Kommun</option>
+              <option>Trafikverket</option>
+              <option>Trafikförvaltningen Stockholm</option>
+              <option>Sollentunahem</option>
+              <option>Sigtuna Vatten & Renhållning AB</option>
+              <option>Älmhults kommun</option>
+              <option>Roslagsvatten</option>
+              <option>Svenska Kraftnät</option>
+              <option>Swedavia</option>
+              <option>AB Stångåstaden, Linköping</option>
+            </select>
+            <button class="btn-field-action" title="Skapa ny beställare">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Ny
+            </button>
+          </div>
+        </div>
+        <div class="form-field">
+          <label class="form-label">AE</label>
+          <select class="form-select" id="newAE">
+            <option value="">Välj AE…</option>
+            <option>Mälardalen</option>
+            <option>Göteborg</option>
+            <option>Stockholm</option>
+            <option>Stockholm anläggning</option>
+            <option>Jönköping</option>
+          </select>
+        </div>
+        <div class="form-field form-field--full">
+          <label class="form-label">Anbudsnamn <span class="required">*</span></label>
+          <input type="text" class="form-input" id="newAnbudsnamn" placeholder="Namn på anbudet, ska vara unikt och inte för långt">
+          <span class="form-hint">Namnet ska vara unikt och beskrivande</span>
+        </div>
+        <div class="form-field form-field--full">
+          <label class="form-label">Länk <span class="required">*</span></label>
+          <input type="url" class="form-input" id="newLank" placeholder="https://tendsign.com/doc.aspx?…">
+          <span class="form-hint">Lägg till giltig länk till anbudet, måste börja med https://</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Datum & villkor -->
+    <div class="form-section">
+      <div class="form-section__heading">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Datum & villkor
+      </div>
+      <div class="form-grid">
+        <div class="form-field">
+          <label class="form-label">Anbudsdatum</label>
+          <input type="date" class="form-input" id="newAnbudsdatum" value="2026-02-02">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Sista frågedatum</label>
+          <input type="date" class="form-input" id="newFragedatum">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Ramavtal</label>
+          <div class="toggle-field">
+            <button class="toggle" id="newRamavtal" onclick="toggleSwitch(this)"></button>
+            <span class="toggle-label" id="newRamavtalLabel">Nej</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Beskrivning -->
+    <div class="form-section">
+      <div class="form-section__heading">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
+        Beskrivning
+      </div>
+      <div class="form-grid form-grid--single">
+        <div class="form-field">
+          <textarea class="form-textarea" id="newBeskrivning" placeholder="Beskriv anbudet…" rows="4"></textarea>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="panel-footer">
+    <div class="panel-footer__left">
+      <button class="btn btn-secondary" onclick="closePanel()">Avbryt</button>
+    </div>
+    <div class="panel-footer__right">
+      <button class="btn btn-secondary" onclick="saveNew(true)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20,6 9,17 4,12"/></svg>
+        Spara &amp; lägg till ny
+      </button>
+      <button class="btn btn-primary" onclick="saveNew()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20,6 9,17 4,12"/></svg>
+        Spara
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ EDIT PANEL ═══════════ -->
+<div class="side-panel" id="editPanel">
+  <div class="panel-header">
+    <div class="panel-header__left">
+      <button class="btn-icon" onclick="closePanel()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15,18 9,12 15,6"/></svg>
+      </button>
+      <span class="panel-header__title">Hantera anbud</span>
+      <span class="panel-header__badge badge badge--startad" id="editStatusBadge">STARTAD</span>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-danger" onclick="archiveItem()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="21,8 21,21 3,21 3,8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+        Arkivera
+      </button>
+      <button class="btn btn-primary" onclick="saveEdit()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20,6 9,17 4,12"/></svg>
+        Spara
+      </button>
+    </div>
+  </div>
+  <div class="panel-body">
+
+    <!-- Hero / read-only summary -->
+    <div class="edit-hero" id="editHero">
+      <div class="edit-hero__item">
+        <span class="edit-hero__label">Beställare</span>
+        <span class="edit-hero__value" id="editHeroBestallare">Knivsta Kommun</span>
+      </div>
+      <div class="edit-hero__item">
+        <span class="edit-hero__label">AE</span>
+        <span class="edit-hero__value" id="editHeroAE">Mälardalen</span>
+      </div>
+      <div class="edit-hero__item">
+        <span class="edit-hero__label">Anbudsnamn</span>
+        <span class="edit-hero__value" id="editHeroAnbudsnamn">Projektledare inom anläggning för exploateringsprojekt SUN_2026_67</span>
+      </div>
+      <div class="edit-hero__item">
+        <span class="edit-hero__label">Ombud</span>
+        <span class="edit-hero__value" id="editHeroOmbud">Robert Ohlsson</span>
+      </div>
+    </div>
+
+    <!-- Länk & Datum -->
+    <div class="form-section">
+      <div class="form-section__heading">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+        Länk & datum
+      </div>
+      <div class="form-grid">
+        <div class="form-field form-field--full">
+          <label class="form-label">Länk <span class="required">*</span></label>
+          <input type="url" class="form-input" id="editLank" value="https://tendsign.com/doc.aspx?">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Anbudsdatum</label>
+          <input type="date" class="form-input" id="editAnbudsdatum" value="2026-02-02">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Sista frågedatum</label>
+          <input type="date" class="form-input" id="editFragedatum" value="2026-01-28">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Ramavtal</label>
+          <div class="toggle-field">
+            <button class="toggle" id="editRamavtal" onclick="toggleSwitch(this)"></button>
+            <span class="toggle-label" id="editRamavtalLabel">Nej</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Beskrivning -->
+    <div class="form-section">
+      <div class="form-section__heading">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
+        Beskrivning
+      </div>
+      <div class="form-grid form-grid--single">
+        <div class="form-field">
+          <textarea class="form-textarea" id="editBeskrivning" rows="4">DIS – konsulter inom samhällsbyggnad- Avrop av projektledare inom anläggning för exploateringsprojekt SUN-2026/67. Jerr thorén offererad/ Robert</textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status & hantering -->
+    <div class="form-section">
+      <div class="form-section__heading">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>
+        Status & hantering
+      </div>
+      <div class="form-grid">
+        <div class="form-field">
+          <label class="form-label">Checklista lämna anbud</label>
+          <div class="toggle-field">
+            <button class="toggle" id="editChecklista" onclick="toggleSwitch(this)"></button>
+            <span class="toggle-label" id="editChecklistaLabel">Nej</span>
+          </div>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Uppfyller ställda krav</label>
+          <div class="toggle-field">
+            <button class="toggle" id="editUppfyller" onclick="toggleSwitch(this)"></button>
+            <span class="toggle-label" id="editUppfyllerLabel">Nej</span>
+          </div>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Inlämnat</label>
+          <div class="toggle-field">
+            <button class="toggle" id="editInlamnat" onclick="toggleSwitch(this)"></button>
+            <span class="toggle-label" id="editInlamnatLabel">Nej</span>
+          </div>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Erhållet</label>
+          <select class="form-select" id="editErhallet">
+            <option value="">Välj…</option>
+            <option>Ja</option>
+            <option>Nej</option>
+            <option>Avvaktar</option>
+          </select>
+        </div>
+        <div class="form-field form-field--full">
+          <label class="form-label">Kommentar utfall</label>
+          <textarea class="form-textarea" id="editKommentar" placeholder="Lägg till kommentar om utfall…" rows="3"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Uppdatering från AEC -->
+    <div class="form-section">
+      <div class="form-section__heading">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        Uppdatering från AEC
+      </div>
+      <div class="form-grid form-grid--single">
+        <div class="form-field">
+          <textarea class="form-textarea" id="editUppdatering" placeholder="Skriv uppdatering…" rows="3"></textarea>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="panel-footer">
+    <div class="panel-footer__left">
+      <button class="btn btn-danger" onclick="archiveItem()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="21,8 21,21 3,21 3,8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+        Arkivera
+      </button>
+    </div>
+    <div class="panel-footer__right">
+      <button class="btn btn-secondary" onclick="closePanel()">Avbryt</button>
+      <button class="btn btn-primary" onclick="saveEdit()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20,6 9,17 4,12"/></svg>
+        Spara ändringar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ TOAST ═══════════ -->
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20,6 9,17 4,12"/></svg>
+  <span id="toastMsg">Sparat!</span>
+</div>
+
+<script>
+// ── SAMPLE DATA ──
+const sampleData = [
+  { status: "startad",   bestallare: "Knivsta Kommun",                anbudsnamn: "Projektledare inom anläggning för exploateringsprojekt SUN_2026_67", ae: "Mälardalen",               ombud: "Robert Ohlsson",  datum: "2026-02-02", inlamnat: false, erhallet: "" },
+  { status: "ohanterad", bestallare: "Trafikverket",                  anbudsnamn: "KOM-419643 Byggledare Mark program Slussar",                        ae: "Göteborg",                 ombud: "",                datum: "2026-02-27", inlamnat: false, erhallet: "" },
+  { status: "ohanterad", bestallare: "Trafikverket",                  anbudsnamn: "KOM-419877 Solna – DIS Byggledare byggnadsverk",                    ae: "Stockholm anläggning",     ombud: "",                datum: "2026-02-18", inlamnat: false, erhallet: "" },
+  { status: "ohanterad", bestallare: "Trafikförvaltningen Stockholm", anbudsnamn: "Projektledare Signalprojektet (278909)",                            ae: "Stockholm",                ombud: "",                datum: "2026-02-12", inlamnat: false, erhallet: "" },
+  { status: "ohanterad", bestallare: "Sollentunahem",                 anbudsnamn: "Miljökonsult för förstudiehandling inför ROT",                      ae: "Stockholm",                ombud: "",                datum: "2026-02-03", inlamnat: false, erhallet: "" },
+  { status: "ohanterad", bestallare: "Trafikförvaltningen Stockholm", anbudsnamn: "Tidplanerare till Program Saltsjöbanan (278913)",                   ae: "Mälardalen",               ombud: "",                datum: "",           inlamnat: false, erhallet: "" },
+  { status: "ohanterad", bestallare: "Trafikförvaltningen Stockholm", anbudsnamn: "Team tredjepartsgranskning till grupp Buss pendel…",                ae: "Stockholm",                ombud: "",                datum: "2026-02-18", inlamnat: false, erhallet: "" },
+  { status: "ohanterad", bestallare: "Sigtuna Vatten & Renhållning AB", anbudsnamn: "Tekniska konsulter VA-databas UH-2025-22",                       ae: "Mälardalen",               ombud: "",                datum: "2026-02-26", inlamnat: false, erhallet: "" },
+  { status: "ohanterad", bestallare: "Älmhults kommun",               anbudsnamn: "Tekniska konsulter för konstbyggnader TN 2026-3",                  ae: "Jönköping",                ombud: "",                datum: "2026-02-27", inlamnat: false, erhallet: "" },
+  { status: "ohanterad", bestallare: "Roslagsvatten",                  anbudsnamn: "671104 Flödesmätning Österåker (DIS) Tekniska",                   ae: "Mälardalen",               ombud: "",                datum: "2026-02-08", inlamnat: false, erhallet: "" },
+  { status: "ohanterad", bestallare: "Trafikförvaltningen Stockholm", anbudsnamn: "Programadministratör till program Saltsjöbanan (27…",               ae: "Stockholm",                ombud: "",                datum: "2026-02-10", inlamnat: false, erhallet: "" },
+  { status: "ohanterad", bestallare: "Trafikförvaltningen Stockholm", anbudsnamn: "Byggledare inom mark till projekt inom bussdepåer…",                ae: "Stockholm anläggning",     ombud: "",                datum: "2026-02-11", inlamnat: false, erhallet: "" },
+  { status: "ohanterad", bestallare: "Svenska Kraftnät",               anbudsnamn: "Senior projektledare",                                            ae: "Stockholm",                ombud: "",                datum: "2026-02-02", inlamnat: false, erhallet: "" },
+  { status: "startad",   bestallare: "Swedavia",                      anbudsnamn: "Besiktningsmän till STO Anläggning Arlanda Airport…",              ae: "Mälardalen",               ombud: "Robert Ohlsson",  datum: "2026-02-04", inlamnat: false, erhallet: "" },
+  { status: "ohanterad", bestallare: "AB Stångåstaden, Linköping",     anbudsnamn: "Elkonsult Utredning och Projektering",                            ae: "Jönköping",                ombud: "",                datum: "2026-03-02", inlamnat: false, erhallet: "" },
+];
+
+// ── RENDER TABLE ──
+function renderTable(data) {
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  data.forEach((row, idx) => {
+    const statusMap = {
+      ohanterad:  { label: 'OHANTERAD',  cls: 'badge--ohanterad' },
+      startad:    { label: 'STARTAD',    cls: 'badge--startad' },
+      inlamnad:   { label: 'INLÄMNAD',   cls: 'badge--inlamnad' },
+      erhallen:   { label: 'ERHÅLLEN',   cls: 'badge--erhallen' },
+      arkiverad:  { label: 'ARKIVERAD',  cls: 'badge--arkiverad' },
+    };
+    const s = statusMap[row.status] || statusMap.ohanterad;
+    const initials = row.ombud ? row.ombud.split(' ').map(n => n[0]).join('') : '';
+
+    const tr = document.createElement('tr');
+    tr.className = 'row-fade-in';
+    tr.onclick = () => openEditPanel(idx);
+    tr.innerHTML = `
+      <td><span class="badge ${s.cls}">${s.label}</span></td>
+      <td style="font-weight:500;">${row.bestallare}</td>
+      <td>${row.anbudsnamn}</td>
+      <td>${row.ae}</td>
+      <td>
+        ${row.ombud ? `<span class="ombud-avatar"><span class="ombud-avatar__circle">${initials}</span>${row.ombud}</span>` : '<span style="color:var(--slate-400)">—</span>'}
+      </td>
+      <td>${row.datum ? formatDate(row.datum) : '<span style="color:var(--slate-400)">—</span>'}</td>
+      <td>
+        ${row.inlamnat
+          ? '<svg class="bool-yes" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20,6 9,17 4,12"/></svg>'
+          : '<svg class="bool-no" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+        }
+      </td>
+      <td>${row.erhallet || '<span style="color:var(--slate-400)">—</span>'}</td>
+      <td>
+        <div class="row-actions">
+          <button class="btn-icon" title="Redigera" onclick="event.stopPropagation(); openEditPanel(${idx})">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  const day   = String(d.getDate()).padStart(2, '0');
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const year  = d.getFullYear();
+  return `${day}/${month}/${year}`;
+}
+
+// ── FILTER ──
+let activeFilter = 'all';
+
+function setFilter(btn, filter) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  activeFilter = filter;
+  applyFilters();
+}
+
+function filterTable() {
+  applyFilters();
+}
+
+function applyFilters() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  let filtered = sampleData.filter(row => {
+    const matchFilter = activeFilter === 'all' || row.status === activeFilter;
+    const matchSearch = !q || row.bestallare.toLowerCase().includes(q) || row.anbudsnamn.toLowerCase().includes(q) || row.ae.toLowerCase().includes(q) || row.ombud.toLowerCase().includes(q);
+    return matchFilter && matchSearch;
+  });
+  renderTable(filtered);
+}
+
+function refreshList() {
+  renderTable(sampleData);
+  showToast('Listan uppdaterad', false);
+}
+
+// ── PANELS ──
+function openNewPanel() {
+  document.getElementById('panelOverlay').classList.add('open');
+  document.getElementById('newPanel').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function openEditPanel(idx) {
+  const row = sampleData[idx];
+  document.getElementById('editHeroBestallare').textContent = row.bestallare;
+  document.getElementById('editHeroAE').textContent = row.ae;
+  document.getElementById('editHeroAnbudsnamn').textContent = row.anbudsnamn;
+  document.getElementById('editHeroOmbud').textContent = row.ombud || '—';
+
+  const badgeEl = document.getElementById('editStatusBadge');
+  const statusMap = {
+    ohanterad: { label: 'OHANTERAD',  cls: 'badge--ohanterad' },
+    startad:   { label: 'STARTAD',    cls: 'badge--startad' },
+    inlamnad:  { label: 'INLÄMNAD',   cls: 'badge--inlamnad' },
+    erhallen:  { label: 'ERHÅLLEN',   cls: 'badge--erhallen' },
+    arkiverad: { label: 'ARKIVERAD',  cls: 'badge--arkiverad' },
+  };
+  const s = statusMap[row.status] || statusMap.ohanterad;
+  badgeEl.className = 'panel-header__badge badge ' + s.cls;
+  badgeEl.textContent = s.label;
+
+  if (row.datum) document.getElementById('editAnbudsdatum').value = row.datum;
+
+  document.getElementById('panelOverlay').classList.add('open');
+  document.getElementById('editPanel').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePanel() {
+  document.getElementById('panelOverlay').classList.remove('open');
+  document.getElementById('newPanel').classList.remove('open');
+  document.getElementById('editPanel').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ── TOGGLES ──
+function toggleSwitch(el) {
+  el.classList.toggle('active');
+  const labelEl = document.getElementById(el.id + 'Label');
+  if (labelEl) {
+    labelEl.textContent = el.classList.contains('active') ? 'Ja' : 'Nej';
+  }
+}
+
+// ── SAVE ACTIONS ──
+function saveNew(addAnother) {
+  const name = document.getElementById('newAnbudsnamn').value;
+  if (!name) {
+    document.getElementById('newAnbudsnamn').style.borderColor = '#DC2626';
+    document.getElementById('newAnbudsnamn').focus();
+    return;
+  }
+  showToast('Anbud sparat!', true);
+  if (!addAnother) closePanel();
+  else {
+    document.getElementById('newAnbudsnamn').value = '';
+    document.getElementById('newBeskrivning').value = '';
+    document.getElementById('newLank').value = '';
+    document.getElementById('newAnbudsnamn').focus();
+  }
+}
+
+function saveEdit() {
+  showToast('Ändringar sparade!', true);
+  closePanel();
+}
+
+function archiveItem() {
+  showToast('Anbudet arkiverat', false);
+  closePanel();
+}
+
+// ── TOAST ──
+function showToast(msg, isSuccess) {
+  const toast = document.getElementById('toast');
+  const toastMsg = document.getElementById('toastMsg');
+  toastMsg.textContent = msg;
+  toast.className = 'toast show' + (isSuccess ? ' toast--success' : '');
+  setTimeout(() => { toast.classList.remove('show'); }, 2800);
+}
+
+// ── ESC to close ──
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closePanel();
+});
+
+// ── INIT ──
+renderTable(sampleData);
+</script>
+
+</body>
+</html>

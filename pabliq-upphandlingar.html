@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pabliq — Granska upphandlingar</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+/* ─── RESET & TOKENS ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --forsen-wine:       #8C1D40;
+  --forsen-wine-dark:  #6B1530;
+  --forsen-wine-light: #A82854;
+  --forsen-cranberry:  #C4385A;
+  --forsen-blush:      #F9E8ED;
+  --forsen-blush-deep: #F0D0DA;
+
+  --slate-950: #0C1018;
+  --slate-800: #1E293B;
+  --slate-700: #334155;
+  --slate-600: #475569;
+  --slate-500: #64748B;
+  --slate-400: #94A3B8;
+  --slate-300: #CBD5E1;
+  --slate-200: #E2E8F0;
+  --slate-100: #F1F5F9;
+  --slate-50:  #F8FAFC;
+  --white:     #FFFFFF;
+
+  --success:    #16A34A;
+  --success-bg: #DCFCE7;
+  --warning:    #CA8A04;
+  --warning-bg: #FEF9C3;
+  --info:       #2563EB;
+  --info-bg:    #DBEAFE;
+  --danger:     #DC2626;
+  --danger-bg:  #FEE2E2;
+  --teal:       #0F766E;
+  --teal-bg:    #F0FDFA;
+
+  --surface-page:  #F5F3F0;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body:    'DM Sans', system-ui, sans-serif;
+
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
+
+  --r-sm: 6px; --r-md: 10px; --r-lg: 16px; --r-xl: 24px;
+
+  --shadow-xs: 0 1px 2px rgba(12,16,24,.04);
+  --shadow-sm: 0 1px 3px rgba(12,16,24,.06), 0 1px 2px rgba(12,16,24,.04);
+  --shadow-md: 0 4px 6px -1px rgba(12,16,24,.07), 0 2px 4px -2px rgba(12,16,24,.05);
+  --shadow-lg: 0 10px 15px -3px rgba(12,16,24,.08), 0 4px 6px -4px rgba(12,16,24,.04);
+  --shadow-xl: 0 20px 40px -8px rgba(12,16,24,.14), 0 8px 16px -4px rgba(12,16,24,.06);
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--surface-page);
+  color: var(--slate-800);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+}
+
+.page-wrapper {
+  flex: 1; display: flex; flex-direction: column;
+  max-width: 760px; margin: 0 auto;
+  padding: var(--sp-6); width: 100%;
+  animation: fadeUp .4s var(--ease-out) both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── HEADER ─── */
+.app-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--sp-4) var(--sp-6);
+  background: var(--white); border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm); margin-bottom: var(--sp-5);
+  gap: var(--sp-4); flex-wrap: wrap;
+}
+.app-header__brand { display: flex; align-items: center; gap: var(--sp-4); }
+.app-header__logo {
+  width: 40px; height: 40px; background: var(--forsen-wine);
+  border-radius: var(--r-md); display: grid; place-items: center; flex-shrink: 0;
+}
+.app-header__logo svg { width: 22px; height: 22px; }
+.app-header__title {
+  font-family: var(--font-display); font-size: 1.25rem; font-weight: 600;
+  color: var(--slate-950); letter-spacing: -.02em;
+}
+.app-header__subtitle { font-size: .78rem; color: var(--slate-500); margin-top: 1px; }
+
+.header-counters { display: flex; align-items: center; gap: var(--sp-3); }
+.mini-counter {
+  display: flex; align-items: center; gap: var(--sp-2);
+  font-size: .8rem; font-weight: 500; color: var(--slate-600);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+}
+.mini-counter svg { width: 15px; height: 15px; }
+.mini-counter__num {
+  font-family: var(--font-display); font-size: .95rem; font-weight: 700;
+}
+.mini-counter--added  { background: var(--success-bg); color: var(--success); }
+.mini-counter--added .mini-counter__num  { color: var(--success); }
+.mini-counter--updated{ background: var(--teal-bg);    color: var(--teal); }
+.mini-counter--updated .mini-counter__num { color: var(--teal); }
+.mini-counter--archived { background: var(--danger-bg); color: var(--danger); }
+.mini-counter--archived .mini-counter__num { color: var(--danger); }
+.mini-counter.bump { animation: bump .4s var(--ease-out); }
+@keyframes bump { 0%,100%{transform:scale(1)} 40%{transform:scale(1.15)} }
+
+/* ─── PHASE TABS ─── */
+.phase-tabs {
+  display: flex; align-items: center; gap: var(--sp-2);
+  margin-bottom: var(--sp-4);
+  background: var(--white);
+  border-radius: var(--r-lg); padding: var(--sp-2);
+  box-shadow: var(--shadow-xs);
+}
+.phase-tab {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  gap: var(--sp-2); padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md); font-size: .8rem; font-weight: 500;
+  color: var(--slate-500); transition: all .2s var(--ease-out);
+  cursor: default; position: relative;
+}
+.phase-tab:hover  { background: var(--slate-100); }
+.phase-tab.active { background: var(--forsen-blush); color: var(--forsen-wine); font-weight: 700; }
+.phase-tab.active:hover { background: var(--forsen-blush); }
+.phase-tab.done   { color: var(--success); }
+.phase-tab.done::after {
+  content: '✓'; margin-left: 4px; font-weight: 700; font-size: .75rem;
+}
+.phase-tab__count {
+  background: currentColor; color: var(--white);
+  width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: .7rem; font-weight: 700;
+}
+.phase-tab.active .phase-tab__count,
+.phase-tab.done .phase-tab__count {
+  background: currentColor; color: var(--white); opacity: .15;
+  color: transparent;
+}
+/* override: just show number on bg */
+.phase-tab__badge {
+  min-width: 20px; height: 20px; border-radius: 100px;
+  padding: 0 6px;
+  display: grid; place-items: center;
+  font-size: .68rem; font-weight: 700;
+  background: var(--slate-200); color: var(--slate-600);
+}
+.phase-tab.active .phase-tab__badge { background: var(--forsen-wine); color: var(--white); }
+.phase-tab.done   .phase-tab__badge { background: var(--success);      color: var(--white); }
+
+/* ─── PROGRESS ─── */
+.progress-bar-wrap { margin-bottom: var(--sp-4); }
+.progress-meta {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: var(--sp-2); font-size: .8rem; color: var(--slate-500);
+}
+.progress-meta strong { color: var(--slate-800); }
+.progress-track { height: 5px; background: var(--slate-200); border-radius: 100px; overflow: hidden; }
+.progress-fill  { height: 100%; border-radius: 100px; transition: width .5s var(--ease-out); }
+.progress-fill--phase1 { background: var(--forsen-wine); }
+.progress-fill--phase2 { background: var(--teal); }
+.progress-fill--phase3 { background: var(--danger); }
+
+/* ─── CARD STACK ─── */
+.card-area {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: var(--sp-5);
+}
+.card-stack-wrapper { position: relative; width: 100%; }
+
+.card-ghost {
+  position: absolute; left: 0; right: 0; top: 0; bottom: 0;
+  background: var(--white); border-radius: var(--r-xl); pointer-events: none;
+  transition: transform .4s var(--ease-out), opacity .4s;
+}
+.card-ghost--1 { transform: translateY(10px) scale(.97); box-shadow: 0 8px 24px rgba(12,16,24,.07); opacity:.75; z-index:1; }
+.card-ghost--2 { transform: translateY(20px) scale(.94); box-shadow: 0 4px 12px rgba(12,16,24,.05); opacity:.4;  z-index:0; }
+.card-ghost.hide { opacity:0 !important; }
+
+.procurement-card {
+  position: relative; z-index: 2;
+  background: var(--white); border-radius: var(--r-xl);
+  box-shadow: var(--shadow-xl);
+  overflow: hidden; will-change: transform; transform-origin: center bottom;
+}
+.procurement-card.exit-yes { animation: exitRight .5s var(--ease-out) forwards; }
+.procurement-card.exit-no  { animation: exitLeft  .5s var(--ease-out) forwards; }
+.procurement-card.exit-neutral { animation: exitUp .45s var(--ease-out) forwards; }
+.procurement-card.enter-card   { animation: enterCard .45s var(--ease-out) both; }
+
+@keyframes exitRight   { 0%{transform:translateX(0) rotate(0) scale(1);opacity:1} 15%{transform:translateX(10px) rotate(2deg)} 100%{transform:translateX(140%) rotate(16deg) scale(.94);opacity:0} }
+@keyframes exitLeft    { 0%{transform:translateX(0) rotate(0) scale(1);opacity:1} 15%{transform:translateX(-10px) rotate(-2deg)} 100%{transform:translateX(-140%) rotate(-16deg) scale(.94);opacity:0} }
+@keyframes exitUp      { 0%{transform:translateY(0) scale(1);opacity:1} 100%{transform:translateY(-60px) scale(.96);opacity:0} }
+@keyframes enterCard   { 0%{transform:translateY(32px) scale(.97);opacity:0} 100%{transform:translateY(0) scale(1);opacity:1} }
+
+.card-flash {
+  position:absolute; inset:0; z-index:10; border-radius:var(--r-xl);
+  pointer-events:none; opacity:0; transition:opacity .15s;
+}
+.card-flash.yes  { background:rgba(22,163,74,.08);  opacity:1; }
+.card-flash.no   { background:rgba(220,38,38,.08);  opacity:1; }
+.card-flash.teal { background:rgba(15,118,110,.08); opacity:1; }
+
+.procurement-card.glow-yes  { box-shadow: 0 0 0 3px rgba(22,163,74,.4), var(--shadow-xl); }
+.procurement-card.glow-no   { box-shadow: 0 0 0 3px rgba(220,38,38,.4), var(--shadow-xl); }
+.procurement-card.glow-teal { box-shadow: 0 0 0 3px rgba(15,118,110,.4), var(--shadow-xl); }
+
+/* ─── CARD CONTENT ─── */
+.card-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding: var(--sp-4) var(--sp-5) var(--sp-3);
+  border-bottom: 1px solid var(--slate-100);
+}
+.badge {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:3px 10px; border-radius:100px;
+  font-size:.73rem; font-weight:600; letter-spacing:.01em; white-space:nowrap;
+}
+.badge::before { content:''; width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+.badge--ohanterad { background:var(--warning-bg); color:var(--warning); }
+.badge--ohanterad::before { background:var(--warning); }
+.badge--bradskande { background:var(--danger-bg); color:var(--danger); }
+.badge--bradskande::before { background:var(--danger); }
+.badge--tilldelad { background:var(--teal-bg); color:var(--teal); }
+.badge--tilldelad::before { background:var(--teal); }
+.badge--avbruten { background:var(--danger-bg); color:var(--danger); }
+.badge--avbruten::before { background:var(--danger); }
+
+.deadline-tag { display:flex; align-items:center; gap:var(--sp-2); font-size:.8rem; font-weight:600; }
+.deadline-tag svg { width:13px; height:13px; }
+.deadline-tag--urgent { color:var(--danger); }
+.deadline-tag--soon   { color:var(--warning); }
+.deadline-tag--normal { color:var(--slate-500); }
+
+.card-body { padding: var(--sp-5); overflow-y: auto; max-height: 58vh; }
+
+/* Description block */
+.card-desc {
+  font-size:.83rem; color:var(--slate-600); line-height:1.65;
+  background:var(--slate-50); border-left:3px solid var(--slate-200);
+  border-radius:0 var(--r-sm) var(--r-sm) 0;
+  padding:var(--sp-3) var(--sp-4); margin-bottom:var(--sp-4);
+}
+
+/* Bransch tags */
+.bransch-row { display:flex; flex-wrap:wrap; gap:var(--sp-2); margin-bottom:var(--sp-4); }
+.bransch-tag {
+  display:inline-flex; align-items:center;
+  background:var(--forsen-blush); border:1px solid var(--forsen-blush-deep);
+  color:var(--forsen-wine); border-radius:var(--r-sm);
+  font-size:.72rem; font-weight:600; padding:2px 9px; letter-spacing:.01em;
+}
+.card-title {
+  font-family:var(--font-display); font-size:1.15rem; font-weight:600;
+  color:var(--slate-950); line-height:1.3; margin-bottom:var(--sp-2);
+}
+.card-sub {
+  font-size:.875rem; color:var(--slate-500); font-weight:500;
+  display:flex; align-items:center; gap:var(--sp-2); margin-bottom:var(--sp-4);
+}
+.card-sub svg { width:13px; height:13px; }
+
+/* Meta pills */
+.meta-row { display:flex; flex-wrap:wrap; gap:var(--sp-2); margin-bottom:var(--sp-4); }
+.meta-pill {
+  display:inline-flex; align-items:center; gap:4px;
+  background:var(--slate-50); border:1px solid var(--slate-200);
+  border-radius:var(--r-sm); padding:3px var(--sp-3);
+  font-size:.78rem; color:var(--slate-600); font-weight:500;
+}
+.meta-pill svg { width:12px; height:12px; color:var(--slate-400); flex-shrink:0; }
+.meta-pill--value    { background:var(--forsen-blush); border-color:var(--forsen-blush-deep); color:var(--forsen-wine); font-weight:700; }
+.meta-pill--value svg { color:var(--forsen-wine); }
+.meta-pill--ramavtal { background:var(--info-bg); border-color:#bfdbfe; color:var(--info); }
+.meta-pill--winner   { background:var(--teal-bg); border-color:#99f6e4; color:var(--teal); font-weight:600; }
+.meta-pill--winner svg { color:var(--teal); }
+.meta-pill--cancelled{ background:var(--danger-bg); border-color:#fca5a5; color:var(--danger); }
+
+/* Existing bids warning */
+.existing-bids {
+  background:var(--warning-bg); border:1.5px solid #fde68a;
+  border-radius:var(--r-md); padding:var(--sp-3) var(--sp-4); margin-bottom:var(--sp-4);
+}
+.existing-bids__hdr {
+  display:flex; align-items:center; gap:var(--sp-2);
+  font-size:.75rem; font-weight:700; color:#92400E;
+  margin-bottom:var(--sp-2); text-transform:uppercase; letter-spacing:.04em;
+}
+.existing-bids__hdr svg { width:13px; height:13px; }
+.existing-bid-row {
+  display:flex; align-items:center; justify-content:space-between;
+  font-size:.8rem; color:var(--slate-700); padding:3px 0;
+  border-bottom:1px solid rgba(0,0,0,.05);
+}
+.existing-bid-row:last-child { border-bottom:none; }
+.existing-bid-row__name { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-right:var(--sp-3); }
+.bid-tag { font-size:.68rem; font-weight:600; padding:1px 7px; border-radius:100px; white-space:nowrap; }
+.bid-tag--ohanterad { background:var(--warning-bg); color:var(--warning); border:1px solid #fde68a; }
+.bid-tag--startad   { background:var(--success-bg); color:var(--success); border:1px solid #bbf7d0; }
+.bid-tag--inlamnad  { background:var(--info-bg);    color:var(--info);    border:1px solid #bfdbfe; }
+.bid-tag--ae { background:var(--slate-100); color:var(--slate-500); border:1px solid var(--slate-200); margin-left:4px; }
+
+/* Match highlight (for tilldelning/avbruten) */
+.match-highlight {
+  background: var(--success-bg); border: 1.5px solid #bbf7d0;
+  border-radius: var(--r-md); padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-4);
+}
+.match-highlight__hdr {
+  display:flex; align-items:center; gap:var(--sp-2);
+  font-size:.75rem; font-weight:700; color:#15803d;
+  margin-bottom:var(--sp-2); text-transform:uppercase; letter-spacing:.04em;
+}
+.match-highlight__hdr svg { width:13px; height:13px; }
+.match-row {
+  display:flex; align-items:center; justify-content:space-between;
+  font-size:.82rem; color:var(--slate-700); padding:3px 0;
+}
+.match-row__name { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-right:var(--sp-3); font-weight:500; }
+
+/* AE row */
+.ae-row {
+  display:flex; align-items:center; gap:var(--sp-3);
+  border-top:1px solid var(--slate-100); padding-top:var(--sp-4);
+}
+.ae-row label { font-size:.8rem; font-weight:600; color:var(--slate-600); white-space:nowrap; }
+.ae-select {
+  flex:1; appearance:none;
+  border:1.5px solid var(--slate-200); border-radius:var(--r-sm);
+  font-family:var(--font-body); font-size:.875rem;
+  color:var(--slate-800); background:var(--white);
+  padding:var(--sp-2) 32px var(--sp-2) var(--sp-3);
+  cursor:pointer; height:40px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2364748B' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 6l3.5 4 3.5-4z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 10px center;
+  transition:border-color .15s, box-shadow .15s;
+}
+.ae-select:focus { outline:none; border-color:var(--forsen-wine); box-shadow:0 0 0 3px rgba(140,29,64,.08); }
+.ae-select.shake { animation:shake .35s var(--ease-out); border-color:var(--danger)!important; box-shadow:0 0 0 3px rgba(220,38,38,.15)!important; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }
+
+/* ─── ACTION ROW ─── */
+.action-row {
+  display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-4); width:100%;
+  transition: all .25s var(--ease-out);
+}
+.action-row.three-col { grid-template-columns: 1fr 1fr 1fr; }
+
+.action-btn {
+  display:flex; align-items:center; justify-content:center;
+  gap:var(--sp-2); padding:var(--sp-4) var(--sp-3);
+  border-radius:var(--r-lg); font-family:var(--font-body);
+  font-size:.95rem; font-weight:700; border:none; cursor:pointer;
+  transition:transform .2s var(--ease-out), box-shadow .2s, background .15s;
+  line-height:1.3; text-align:center;
+}
+.action-btn svg { width:20px; height:20px; flex-shrink:0; }
+.action-btn:hover  { transform:translateY(-3px); }
+.action-btn:active { transform:translateY(0) scale(.97); }
+
+.btn-no    { background:var(--danger-bg);  color:var(--danger); border:2px solid #fca5a5; }
+.btn-no:hover  { background:#fee2e2; box-shadow:0 8px 20px rgba(220,38,38,.18); }
+.btn-yes   { background:var(--success);    color:var(--white);  border:2px solid transparent; }
+.btn-yes:hover { background:#15803d; box-shadow:0 8px 20px rgba(22,163,74,.3); }
+.btn-teal  { background:var(--teal);       color:var(--white);  border:2px solid transparent; }
+.btn-teal:hover { background:#0d6459; box-shadow:0 8px 20px rgba(15,118,110,.3); }
+.btn-warn  { background:var(--warning-bg); color:var(--warning); border:2px solid #fde68a; }
+.btn-warn:hover { background:#fef3c7; box-shadow:0 8px 20px rgba(202,138,4,.18); }
+.btn-neutral { background:var(--slate-100); color:var(--slate-600); border:2px solid var(--slate-200); }
+.btn-neutral:hover { background:var(--slate-200); }
+.btn-sm { padding:var(--sp-3) var(--sp-3); font-size:.85rem; }
+
+.key-hints {
+  display:flex; justify-content:space-between; padding:0 var(--sp-2);
+  font-size:.72rem; color:var(--slate-400); width:100%;
+}
+.key-hint { display:flex; align-items:center; gap:5px; }
+.key-badge {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:22px; height:22px; background:var(--slate-100);
+  border:1px solid var(--slate-200); border-radius:4px;
+  font-size:.7rem; font-weight:600; color:var(--slate-500);
+}
+
+/* ─── PHASE TRANSITION ─── */
+.phase-transition {
+  display:none; flex-direction:column; align-items:center;
+  justify-content:center; text-align:center; padding:var(--sp-10) var(--sp-6);
+  gap:var(--sp-6); flex:1;
+}
+.phase-transition.show { display:flex; }
+.phase-icon {
+  width:72px; height:72px; border-radius:50%;
+  display:grid; place-items:center;
+  animation:popIn .5s var(--ease-out) both;
+}
+.phase-icon svg { width:36px; height:36px; }
+.phase-icon--phase1 { background:var(--forsen-wine); }
+.phase-icon--phase2 { background:var(--teal); }
+.phase-icon--phase3 { background:var(--danger); }
+@keyframes popIn { 0%{transform:scale(0);opacity:0} 60%{transform:scale(1.1)} 100%{transform:scale(1);opacity:1} }
+.phase-transition__title {
+  font-family:var(--font-display); font-size:1.7rem; font-weight:600; color:var(--slate-950);
+}
+.phase-transition__sub { font-size:.9rem; color:var(--slate-600); max-width:420px; line-height:1.6; }
+.phase-stats { display:flex; gap:var(--sp-8); }
+.phase-stat { display:flex; flex-direction:column; align-items:center; gap:2px; }
+.phase-stat__num { font-family:var(--font-display); font-size:1.8rem; font-weight:700; color:var(--slate-950); }
+.phase-stat__label { font-size:.75rem; color:var(--slate-500); font-weight:500; }
+
+.btn {
+  display:inline-flex; align-items:center; gap:var(--sp-2);
+  padding:var(--sp-3) var(--sp-6); border-radius:var(--r-md);
+  font-family:var(--font-body); font-size:.9rem; font-weight:600;
+  border:none; cursor:pointer; transition:all .2s var(--ease-out);
+}
+.btn svg { width:18px; height:18px; }
+.btn-primary { background:var(--forsen-wine); color:var(--white); }
+.btn-primary:hover { background:var(--forsen-wine-dark); transform:translateY(-1px); box-shadow:var(--shadow-md); }
+.btn-secondary { background:var(--slate-100); color:var(--slate-700); }
+.btn-secondary:hover { background:var(--slate-200); }
+.btn-teal-lg { background:var(--teal); color:var(--white); }
+.btn-teal-lg:hover { background:#0d6459; transform:translateY(-1px); box-shadow:var(--shadow-md); }
+.btn-danger-lg { background:var(--danger); color:var(--white); }
+.btn-danger-lg:hover { background:#b91c1c; transform:translateY(-1px); box-shadow:var(--shadow-md); }
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-thumb { background:var(--slate-300); border-radius:100px; }
+
+/* ─── TOAST ─── */
+.toast {
+  position:fixed; bottom:var(--sp-6); right:var(--sp-6);
+  color:var(--white); padding:var(--sp-3) var(--sp-5); border-radius:var(--r-md);
+  font-size:.85rem; font-weight:500; box-shadow:var(--shadow-xl);
+  display:flex; align-items:center; gap:var(--sp-2); z-index:200;
+  transform:translateY(80px); opacity:0; transition:all .35s var(--ease-out);
+  max-width:340px;
+}
+.toast.show { transform:translateY(0); opacity:1; }
+.toast--success { background:var(--success); }
+.toast--teal    { background:var(--teal); }
+.toast--archive { background:var(--slate-700); }
+.toast svg { width:18px; height:18px; flex-shrink:0; }
+
+@media (max-width:600px) {
+  .page-wrapper { padding:var(--sp-3); }
+  .card-title { font-size:1rem; }
+  .action-btn { font-size:.85rem; padding:var(--sp-3) var(--sp-2); }
+  .key-hints  { display:none; }
+  .phase-stats { gap:var(--sp-5); }
+  .phase-tab { font-size:.72rem; }
+}
+</style>
+</head>
+<body>
+<div class="page-wrapper" id="app">
+
+  <!-- ═══════════ HEADER ═══════════ -->
+  <header class="app-header">
+    <div class="app-header__brand">
+      <div class="app-header__logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+          <polyline points="14,2 14,8 20,8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+          <polyline points="10,9 9,9 8,9"/>
+        </svg>
+      </div>
+      <div>
+        <div class="app-header__title">Anbudsregistret</div>
+        <div class="app-header__subtitle">Forsen — Granska Pabliq-bevakning 2026-02-16</div>
+      </div>
+    </div>
+    <div class="header-counters">
+      <div class="mini-counter mini-counter--added" id="ctrAdded">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span class="mini-counter__num" id="ctrAddedNum">0</span>
+        <span>ny</span>
+      </div>
+      <div class="mini-counter mini-counter--updated" id="ctrUpdated">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="23,4 23,10 17,10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+        <span class="mini-counter__num" id="ctrUpdatedNum">0</span>
+        <span>uppdaterad</span>
+      </div>
+      <div class="mini-counter mini-counter--archived" id="ctrArchived" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="21,8 21,21 3,21 3,8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+        <span class="mini-counter__num" id="ctrArchivedNum">0</span>
+        <span>arkiverad</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════ PHASE TABS ═══════════ -->
+  <div class="phase-tabs" id="phaseTabs">
+    <div class="phase-tab active" id="tab1" onclick="jumpToPhase(1)" style="cursor:pointer;" title="Hoppa till Fas 1">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nya upphandlingar
+      <span class="phase-tab__badge">14</span>
+    </div>
+    <div class="phase-tab" id="tab2" onclick="jumpToPhase(2)" style="cursor:pointer;" title="Hoppa till Fas 2">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+      Tilldelningar
+      <span class="phase-tab__badge">19</span>
+    </div>
+    <div class="phase-tab" id="tab3" onclick="jumpToPhase(3)" style="cursor:pointer;" title="Hoppa till Fas 3">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      Avbruten
+      <span class="phase-tab__badge">1</span>
+    </div>
+  </div>
+
+  <!-- ═══════════ CARD AREA ═══════════ -->
+  <div class="card-area" id="cardArea">
+
+    <!-- Progress -->
+    <div class="progress-bar-wrap" style="width:100%;" id="progressWrap">
+      <div class="progress-meta">
+        <span id="progressLabel">Upphandling <strong>1</strong> av <strong>14</strong></span>
+        <span id="progressRemaining" style="color:var(--slate-400);">14 kvar</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill progress-fill--phase1" id="progressFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Card stack -->
+    <div class="card-stack-wrapper" id="cardStackWrapper">
+      <div class="card-ghost card-ghost--2" id="ghost2"></div>
+      <div class="card-ghost card-ghost--1" id="ghost1"></div>
+      <div class="procurement-card" id="mainCard">
+        <div class="card-flash" id="cardFlash"></div>
+        <div class="card-header">
+          <span class="badge" id="cardBadge"></span>
+          <span class="deadline-tag" id="deadlineTag"></span>
+        </div>
+        <div class="card-body">
+          <div class="card-title" id="cardTitle"></div>
+          <div class="card-sub" id="cardSub">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+            <span id="cardSubText"></span>
+          </div>
+          <div class="meta-row" id="metaRow"></div>
+          <div id="branschBlock"></div>
+          <div id="descBlock"></div>
+          <div id="existingBidsBlock" style="display:none;"></div>
+          <div id="aeRowBlock"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="action-row" id="actionRow"></div>
+
+    <!-- Key hints -->
+    <div class="key-hints" style="width:100%;">
+      <div class="key-hint"><span class="key-badge">←</span><span id="keyHintLeft">Hoppa över</span></div>
+      <div class="key-hint"><span id="keyHintRight">Lägg till</span><span class="key-badge">→</span></div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════ PHASE TRANSITION SCREENS ═══════════ -->
+  <div class="phase-transition" id="transitionP1P2">
+    <div class="phase-icon phase-icon--phase2">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+    </div>
+    <div class="phase-transition__title">Fas 1 klar!</div>
+    <p class="phase-transition__sub" id="t1sub"></p>
+    <div class="phase-stats">
+      <div class="phase-stat"><div class="phase-stat__num" id="t1added">0</div><div class="phase-stat__label">Tillagda</div></div>
+      <div class="phase-stat"><div class="phase-stat__num" id="t1skipped">0</div><div class="phase-stat__label">Överhoppade</div></div>
+    </div>
+    <div style="display:flex;gap:12px;">
+      <button class="btn btn-secondary" onclick="goToRegister()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+        Öppna Anbudsregistret
+      </button>
+      <button class="btn btn-teal-lg" onclick="startPhase(2)">
+        Nästa: Tilldelningar (19)
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9,18 15,12 9,6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="phase-transition" id="transitionP2P3">
+    <div class="phase-icon phase-icon--phase3">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+    </div>
+    <div class="phase-transition__title">Fas 2 klar!</div>
+    <p class="phase-transition__sub" id="t2sub"></p>
+    <div class="phase-stats">
+      <div class="phase-stat"><div class="phase-stat__num" id="t2updated">0</div><div class="phase-stat__label">Utfall uppdaterade</div></div>
+      <div class="phase-stat"><div class="phase-stat__num" id="t2skipped">0</div><div class="phase-stat__label">Utan matchning</div></div>
+    </div>
+    <div style="display:flex;gap:12px;">
+      <button class="btn btn-secondary" onclick="goToRegister()">Öppna Anbudsregistret</button>
+      <button class="btn btn-danger-lg" onclick="startPhase(3)">
+        Nästa: Avbruten (1)
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9,18 15,12 9,6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="phase-transition" id="completionAll">
+    <div class="phase-icon" style="background:var(--forsen-wine);">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><polyline points="20,6 9,17 4,12"/></svg>
+    </div>
+    <div class="phase-transition__title">Alla faser klara!</div>
+    <p class="phase-transition__sub" id="tallSub"></p>
+    <div class="phase-stats">
+      <div class="phase-stat"><div class="phase-stat__num" id="tallAdded">0</div><div class="phase-stat__label">Tillagda</div></div>
+      <div class="phase-stat"><div class="phase-stat__num" id="tallUpdated">0</div><div class="phase-stat__label">Uppdaterade</div></div>
+      <div class="phase-stat"><div class="phase-stat__num" id="tallArchived">0</div><div class="phase-stat__label">Arkiverade</div></div>
+    </div>
+    <div style="display:flex;gap:12px;">
+      <button class="btn btn-secondary" onclick="restartAll()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23,4 23,10 17,10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+        Granska igen
+      </button>
+      <button class="btn btn-primary" onclick="goToRegister()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+        Öppna Anbudsregistret
+      </button>
+    </div>
+  </div>
+
+</div><!-- /page-wrapper -->
+
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20,6 9,17 4,12"/></svg>
+  <span id="toastMsg"></span>
+</div>
+
+<script>
+// ─── EXISTING BIDS (from Anbudsregistret sampleData + simulated matches) ───
+const existingBids = [
+  { bestallare: 'Knivsta Kommun',                anbudsnamn: 'Projektledare inom anläggning för exploateringsprojekt SUN_2026_67', ae: 'Mälardalen',           status: 'startad' },
+  { bestallare: 'Trafikverket',                  anbudsnamn: 'KOM-419643 Byggledare Mark program Slussar',                        ae: 'Göteborg',             status: 'ohanterad' },
+  { bestallare: 'Trafikverket',                  anbudsnamn: 'KOM-419877 Solna – DIS Byggledare byggnadsverk',                    ae: 'Stockholm anläggning', status: 'ohanterad' },
+  { bestallare: 'Trafikförvaltningen Stockholm', anbudsnamn: 'Projektledare Signalprojektet (278909)',                            ae: 'Stockholm',            status: 'ohanterad' },
+  { bestallare: 'Sollentunahem',                 anbudsnamn: 'Miljökonsult för förstudiehandling inför ROT',                      ae: 'Stockholm',            status: 'ohanterad' },
+  { bestallare: 'Trafikförvaltningen Stockholm', anbudsnamn: 'Tidplanerare till Program Saltsjöbanan (278913)',                   ae: 'Mälardalen',           status: 'ohanterad' },
+  { bestallare: 'Sigtuna Vatten & Renhållning AB', anbudsnamn: 'Tekniska konsulter VA-databas UH-2025-22',                       ae: 'Mälardalen',           status: 'ohanterad' },
+  { bestallare: 'Älmhults kommun',               anbudsnamn: 'Tekniska konsulter för konstbyggnader TN 2026-3',                  ae: 'Jönköping',            status: 'ohanterad' },
+  { bestallare: 'Roslagsvatten',                 anbudsnamn: '671104 Flödesmätning Österåker (DIS) Tekniska',                    ae: 'Mälardalen',           status: 'ohanterad' },
+  { bestallare: 'Svenska Kraftnät',              anbudsnamn: 'Senior projektledare',                                             ae: 'Stockholm',            status: 'ohanterad' },
+  { bestallare: 'Swedavia',                      anbudsnamn: 'Besiktningsmän till STO Anläggning Arlanda Airport',               ae: 'Mälardalen',           status: 'startad' },
+  { bestallare: 'AB Stångåstaden, Linköping',    anbudsnamn: 'Elkonsult Utredning och Projektering',                             ae: 'Jönköping',            status: 'ohanterad' },
+  { bestallare: 'Lunds kommun',                  anbudsnamn: 'Besiktningstjänster entreprend anläggning inkl grön – LOT 1',      ae: 'Malmö',                status: 'inlamnad' },
+  // Simulated — matches mot tilldelningar
+  { bestallare: 'Jönköpings kommun',             anbudsnamn: 'Tillståndsansökan Huskvarna ARV',                                  ae: 'Jönköping',            status: 'inlamnad' },
+  { bestallare: 'Linköpings kommun',             anbudsnamn: 'Byggledning kaj LMR',                                              ae: 'Jönköping',            status: 'inlamnad' },
+  { bestallare: 'Mölndals stad',                 anbudsnamn: 'Miljötekniska konsulttjänster vattenförvaltning',                  ae: 'Göteborg',             status: 'inlamnad' },
+  { bestallare: 'Trelleborgs kommun',            anbudsnamn: 'Ramavtal rådgivning trafikuppdrag',                               ae: 'Malmö',                status: 'inlamnad' },
+  { bestallare: 'Telge Inköp AB',               anbudsnamn: 'TI 2024-1100 Byggledare Fjärrvärme',                               ae: 'Mälardalen',           status: 'inlamnad' },
+];
+
+// ─── PHASE 1: Nya upphandlingar ───
+const nyaUpphandlingar = [
+  {
+    bestallare:'Eskilstuna kommun', titel:'Rådgivning och driftsättning av Agresso',
+    deadline:'2026-02-22', varde:'600 000 SEK', vardeRaw:.6, ramavtal:false, forfarande:'Förhandlat', plats:'Södermanlands län', ae:'Mälardalen',
+    beskrivning:'Eskilstuna söker konsultstöd för rådgivning och driftsättning av ekonomisystemet Agresso (Unit4 ERP). Uppdraget inkluderar systemkonfiguration, parametersättning, integrationstester samt utbildning av superanvändare.',
+    bransch:['ERP / IT-system','Rådgivning','Förvaltning']
+  },
+  {
+    bestallare:'Trafikverket', titel:'Väg 77 Eknäs – Ledinge, Samordnande BPU',
+    deadline:'2026-03-05', varde:'6 mn SEK', vardeRaw:6, ramavtal:false, forfarande:'Öppet', plats:'Stockholms län', ae:'Stockholm anläggning',
+    beskrivning:'Samordnande byggprojektövervakning (BPU) för utbyggnad av väg 77 på sträckan Eknäs till Ledinge i Norrtälje. Uppdraget avser tillsyn, kvalitets- och miljökontroll samt samordning av underentreprenörer under byggfasen.',
+    bransch:['Väg & anläggning','Byggledning','Projektstyrning']
+  },
+  {
+    bestallare:'Region Jämtland Härjedalen', titel:'Re-Validering av rena rum',
+    deadline:'2026-03-06', varde:'600 000 SEK', vardeRaw:.6, ramavtal:false, forfarande:'Enstegsupphandling', plats:'Jämtlands län', ae:'',
+    beskrivning:'Uppdraget avser re-validering av befintliga GMP-klassade rena rum (ISO-klass 5–8) vid regionens sjukhusanläggningar. Kräver certifierad kompetens inom farmaceutisk validering och ISO 14644 samt framtagande av valideringsrapporter.',
+    bransch:['Rena rum','Validering / GMP','Sjukvård & farmaci']
+  },
+  {
+    bestallare:'Stockholms stad', titel:'Ramavtal – Konsulttjänster inom riskanalys, riskhantering och projektplanering i infrastrukturprojekt',
+    deadline:'2026-03-15', varde:'12 mn SEK', vardeRaw:12, ramavtal:true, forfarande:'Öppet', plats:'Stockholms län', ae:'Stockholm',
+    beskrivning:'Ramavtal för konsulttjänster inom riskanalys, riskhantering och projektplanering för stadens infrastrukturprojekt (gata, VA, bro och tunnelprojekt). Uppdragen spänner över hela projektcykeln – från tidig utredning till genomförande.',
+    bransch:['Riskanalys','Infrastruktur','Projektstyrning','Ramavtal']
+  },
+  {
+    bestallare:'Aktiebolaget STOKAB', titel:'Upphandling av konsulttjänster, inklusive bemanning, med teknisk och kommersiell inriktning',
+    deadline:'2026-03-15', varde:'28 mn SEK', vardeRaw:28, ramavtal:false, forfarande:'Öppet', plats:'Stockholm', ae:'Stockholm',
+    beskrivning:'STOKAB upphandlar konsulttjänster med teknisk och kommersiell profil för sitt fibernätsarbete i Stockholmsregionen. Uppdragen innefattar projektering, nätplanering, affärsutveckling och förhandlingsstöd. Bemanningslösningar ingår.',
+    bransch:['Fiber & bredband','IT-infrastruktur','Affärsutveckling']
+  },
+  {
+    bestallare:'Värnamo kommun', titel:'Tekniska konsulttjänster – Kontrollansvarig (KA) enligt PBL',
+    deadline:'2026-03-16', varde:'1 mn SEK', vardeRaw:1, ramavtal:true, forfarande:'Enstegsupphandling', plats:'Jönköpings län', ae:'Jönköping',
+    beskrivning:'Ramavtal för certifierad kontrollansvarig (KA) enligt Plan- och bygglagen. KA ska granska och intyga att kommunens bygg- och anläggningsprojekt uppfyller tekniska krav och myndighetsbeslut under hela byggprocessen.',
+    bransch:['Kontrollansvarig / KA','PBL / Bygglov','Byggnadsteknik']
+  },
+  {
+    bestallare:'Värnamo kommun', titel:'Tekniska konsulttjänster – Brandkonsult',
+    deadline:'2026-03-16', varde:'1 mn SEK', vardeRaw:1, ramavtal:true, forfarande:'Enstegsupphandling', plats:'Jönköpings län', ae:'Jönköping',
+    beskrivning:'Ramavtal för brandtekniska konsulttjänster till kommunens bygg- och anläggningsprojekt. Innefattar brandtekniska utredningar, utrymningsanalyser, riskbedömningar samt samordning med räddningstjänst och bygglovsenhet.',
+    bransch:['Brandkonsult','Byggnad & säkerhet','Utredning']
+  },
+  {
+    bestallare:'Värnamo kommun', titel:'Tekniska konsulttjänster – Markprojektör',
+    deadline:'2026-03-16', varde:'1 mn SEK', vardeRaw:1, ramavtal:true, forfarande:'Enstegsupphandling', plats:'Jönköpings län', ae:'Jönköping',
+    beskrivning:'Ramavtal för markprojekteringstjänster till kommunens exploaterings- och infrastrukturprojekt. Uppdragen innefattar mark- och VA-projektering i alla skeden, geotekniska utlåtanden, naturmiljöutredningar och projektering av gatu- och parkmark.',
+    bransch:['Markprojektering','VA-teknik','Geoteknik']
+  },
+  {
+    bestallare:'Trollhättans stad', titel:'Bygg- & projektledning gata/VA',
+    deadline:'2026-03-16', varde:'8 mn SEK', vardeRaw:8, ramavtal:true, forfarande:'Öppet', plats:'Västra Götalands län', ae:'Göteborg',
+    beskrivning:'Ramavtal för bygg- och projektledning av gatu- och VA-projekt i Trollhättan. Uppdraget avser löpande beställningar för nybyggnad och ombyggnad av kommunala gator, ledningsnät och GC-vägar från projektering till mottagning.',
+    bransch:['Gata & VA','Byggledning','Projektledning','Mark']
+  },
+  {
+    bestallare:'Specialpedagogiska Skolmyndigheten', titel:'Upphandlingskonsulttjänster 2026',
+    deadline:'2026-03-16', varde:'6 mn SEK', vardeRaw:6, ramavtal:true, forfarande:'Öppet', plats:'Sverige', ae:'Stockholm',
+    beskrivning:'Ramavtal för upphandlingskonsulttjänster till SPSM. Konsulterna stödjer myndigheten med hela upphandlingsprocessen – behovsanalys, kravspecifikationer, annonsering på TED/Visma, anbudsutvärdering samt avtalsförvaltning enligt LOU.',
+    bransch:['Upphandling / LOU','Juridik','Offentlig sektor']
+  },
+  {
+    bestallare:'Ljungby kommun', titel:'Ventilationsarbeten',
+    deadline:'2026-03-18', varde:'10,5 mn SEK', vardeRaw:10.5, ramavtal:true, forfarande:'Enstegsupphandling', plats:'Kronobergs län', ae:'Göteborg',
+    beskrivning:'Ramavtal för ventilationsarbeten avseende installation, injustering, service och underhåll av ventilationssystem (FTX, FT, F) i kommunens fastigheter. Uppdragen kan innefatta ny- och ombyggnad samt OVK-besiktningar.',
+    bransch:['Ventilation / HVAC','Fastighet','Installation']
+  },
+  {
+    bestallare:'Malmö stad', titel:'Ramavtal projektledare genomförande 2026',
+    deadline:'2026-03-23', varde:'75 mn SEK', vardeRaw:75, ramavtal:true, forfarande:'Öppet', plats:'Skåne län', ae:'Malmö',
+    beskrivning:'Storskaligt ramavtal för projektledare i genomförandeskedet för Malmö stads infrastrukturprojekt. Konsulterna ansvarar för att planera, leda och slutföra bygg- och anläggningsprojekt – från startmöte till driftsättning och slutbesiktning.',
+    bransch:['Projektledning','Infrastruktur','Genomförande','Ramavtal']
+  },
+  {
+    bestallare:'Malmö stad', titel:'Ramavtal för konsulttjänster – Miljökonsult inom mark, byggnad och återbruk',
+    deadline:'2026-03-27', varde:'50 mn SEK', vardeRaw:50, ramavtal:true, forfarande:'Öppet', plats:'Skåne län', ae:'Malmö',
+    beskrivning:'Ramavtal för miljökonsulter med kompetens inom markmiljö, byggnadsinventering och återbruk. Uppdragen spänner från miljötekniska markundersökningar och åtgärdsutredningar till inventering av farliga ämnen i byggnader och återbruksplaner.',
+    bransch:['Miljökonsult','Mark & föroreningar','Byggnad','Återbruk']
+  },
+  {
+    bestallare:'Trafikverket', titel:'OPTO 2.0 – Bygghandling och förfrågningsunderlag för sträckan Halmstad–Ängelholm',
+    deadline:'2026-03-30', varde:'10 mn SEK', vardeRaw:10, ramavtal:false, forfarande:'Öppet', plats:'Skåne / Hallands län', ae:'Halmstad',
+    beskrivning:'Upprättande av kompletta bygghandlingar och förfrågningsunderlag för OPTO 2.0 – elektrifiering och spårupprustning på järnvägssträckan Halmstad C till Ängelholm. Teknikområden: el/kontaktledning, signal, tele samt mark- och spårteknik.',
+    bransch:['Järnväg','El & kraft','Signalteknik','Projektering']
+  },
+];
+
+// ─── PHASE 2: Tilldelningar ───
+const tilldelningar = [
+  { bestallare:'Jönköpings kommun',          titel:'Tillståndsansökan Huskvarna ARV',
+    vinnare:'Norconsult AB', tilldeltVarde:'1,2 mn SEK', plats:'Jönköpings län',
+    bransch:['Vatten & avlopp','Tillståndsansökan','Miljö'] },
+  { bestallare:'Aktiebolaget Stockholmshem', titel:'Ramavtal Fiber och bredbandsarbeten',
+    vinnare:'Eltel Networks AB', tilldeltVarde:'45 mn SEK', plats:'Sverige, Östra Sverige',
+    bransch:['Fiber & bredband','Fastighet','Anläggning'] },
+  { bestallare:'Gävle Hamn',                 titel:'Tekniska Konsulter Gävle Hamn',
+    vinnare:'Tyréns AB', tilldeltVarde:'3,8 mn SEK', plats:'Gävleborgs län',
+    bransch:['Hamn & logistik','Teknisk konsult','Anläggning'] },
+  { bestallare:'Linköpings kommun',          titel:'Byggledning kaj LMR',
+    vinnare:'AFRY AB', tilldeltVarde:'4,1 mn SEK', plats:'Östergötlands län',
+    bransch:['Kajkonstruktion','Byggledning','Mark & anläggning'] },
+  { bestallare:'Västra Götalandsregionen',   titel:'Upphandling Naturvärdesinventering',
+    vinnare:'Calluna AB', tilldeltVarde:'890 000 SEK', plats:'Västra Götalands län',
+    bransch:['Naturvård','Miljöinventering','Biologi'] },
+  { bestallare:'Mölndals stad',              titel:'Miljötekniska konsulttjänster för åtgärdsarbete inom vattenförvaltning (biotop-, fiskevård, MKN)',
+    vinnare:'Ekologigruppen AB', tilldeltVarde:'1,4 mn SEK', plats:'Västra Götalands län',
+    bransch:['Vattenförvaltning','Miljöteknik','Fiskevård','MKN'] },
+  { bestallare:'Trelleborgs kommun',         titel:'Ramavtal för rådgivning i trafikuppdrag',
+    vinnare:'Trivector Traffic AB', tilldeltVarde:'2,5 mn SEK', plats:'Skåne län',
+    bransch:['Trafikplanering','Rådgivning','Infrastruktur'] },
+  { bestallare:'Uppsala kommun',             titel:'Ramavtal Systemintegration',
+    vinnare:'CGI Sverige AB', tilldeltVarde:'22 mn SEK', plats:'Uppsala län',
+    bransch:['IT / Systemintegration','Digitalisering'] },
+  { bestallare:'Trafikverket',               titel:'Projekteringsledare inom BEST, Norrbotniabanan Umeå',
+    vinnare:'Infra Action YZ AB', tilldeltVarde:'8,6 mn SEK', plats:'Västerbottens län',
+    bransch:['Järnväg','BEST','Projekteringsledare','Norrbotniabanan'] },
+  { bestallare:'Trafikverket',               titel:'Byggledning/projektering inom underhållsbeläggning i DH i Västra regionen',
+    vinnare:'Nytorp Infrakonsult AB', tilldeltVarde:'7,55 mn SEK', plats:'Hallands / Västra Götalands län',
+    bransch:['Väg','Underhåll','Beläggning','Byggledning'] },
+  { bestallare:'Trafikverket',               titel:'Projektledare järnväg till flertalet projekt inom Investering Östra Regionen',
+    vinnare:'Projektlots i Sverige AB', tilldeltVarde:'8,49 mn SEK', plats:'Stockholms län',
+    bransch:['Järnväg','Projektledning','Investering'] },
+  { bestallare:'Trafikverket',               titel:'Entreprenadledare Trollhättan',
+    vinnare:'Infra Action Gbg AB', tilldeltVarde:'17 mn SEK', plats:'Västra Götalands län',
+    bransch:['Järnväg','Entreprenaledning','Anläggning'] },
+  { bestallare:'Trafikverket Myndighet',     titel:'Resurskonsult senior projektingenjör järnväg – Västra Götalands län',
+    vinnare:'Crabat AB', tilldeltVarde:'1 SEK', plats:'Västra Götalands län',
+    bransch:['Järnväg','Projektering','Resurskonsult'] },
+  { bestallare:'Trafikverket Myndighet',     titel:'Ramavtal Vatten Uppdragskonsulter',
+    vinnare:'Progressu AB, AFRY, WSP m.fl.', tilldeltVarde:'33 mn SEK', plats:'Sverige (multi-lot)',
+    bransch:['VA-teknik','Vatten','Ramavtal','Uppdragskonsult'] },
+  { bestallare:'Telge Inköp AB',             titel:'TI 2024-1100 Byggledare Fjärrvärme',
+    vinnare:'Termoekonomi', tilldeltVarde:'980 000 SEK', plats:'Stockholms län',
+    bransch:['Fjärrvärme','Byggledning','Energi'] },
+  { bestallare:'Trafikverket',               titel:'Solna / Västerås / Göteborg – DIS Projektledare Järnväg Elkraft, Nationellt program El och Kraft',
+    vinnare:'Dalco Konsult Aktiebolag', tilldeltVarde:'4,52 mn SEK', plats:'Sverige',
+    bransch:['Järnväg','El & kraft','Projektledning','DIS'] },
+  { bestallare:'Trafikverket',               titel:'Solna – DIS Byggledare Byggnadsverk för vägbroar i Östra regionen',
+    vinnare:'AMEAHCON Infra AB', tilldeltVarde:'5,77 mn SEK', plats:'Östra Sverige',
+    bransch:['Järnväg','Byggledning','Byggnadsverk','Broar'] },
+  { bestallare:'Trafikverket',               titel:'Halmstad C – DIS Byggledare Järnväg (mark- och anläggningsteknik)',
+    vinnare:'Vista Management AB', tilldeltVarde:'5,77 mn SEK', plats:'Sverige, Södra Sverige',
+    bransch:['Järnväg','Byggledning','Mark & anläggning','DIS'] },
+  { bestallare:'Trafikverket',               titel:'Projekteringsledare, Stora projekt, Norrbotniabanan',
+    vinnare:'Infra Action Sth AB', tilldeltVarde:'15,4 mn SEK', plats:'Norra Sverige',
+    bransch:['Järnväg','Projekteringsledare','Norrbotniabanan','Stomnät'] },
+];
+
+// ─── PHASE 3: Avbrutna ───
+const avbrutna = [
+  {
+    bestallare:'Lunds kommun', titel:'Besiktningstjänster entreprenad anläggning inkl grön',
+    varde:'8,5 mn SEK', plats:'Sverige', vardeRaw:8.5,
+    beskrivning:'Lunds kommuns upphandling av besiktningstjänster för LOT 1 (anläggning inkl. gröna arbeten) har avbrutits. Ursprunglig tilldelning gick till fem leverantörer: Magnus Wallin Consulting AB, Projektgruppen i Syd AB, SWECO, Trädkontoret Skåne AB och LPE Sverige AB. Orsak till avbrytande ej angiven av beställaren.',
+    bransch:['Besiktning','Anläggning','Mark & grönt','Avbruten']
+  },
+];
+
+// ─── STATE ───
+const TODAY = new Date('2026-02-19');
+let phase       = 0;   // 0=not started, 1=nya, 2=tilldelningar, 3=avbruten
+let idx         = 0;
+let isAnimating = false;
+
+// Per-phase stats
+const stats = { p1added:0, p1skipped:0, p2updated:0, p2skipped:0, p3archived:0, p3skipped:0 };
+
+// ─── HELPERS ───
+function daysUntil(d) { return Math.round((new Date(d) - TODAY) / 86400000); }
+function fmtDate(d)   { return new Date(d).toLocaleDateString('sv-SE', {day:'numeric',month:'short',year:'numeric'}); }
+
+function getMatches(bestallare) {
+  return existingBids.filter(b => b.bestallare.toLowerCase() === bestallare.toLowerCase());
+}
+
+function bumpCounter(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+
+// ─── POPULATE PHASE 1 CARD ───
+function populatePhase1(row) {
+  const days = daysUntil(row.deadline);
+  const urgent = days <= 7;
+
+  // Badge
+  const badge = document.getElementById('cardBadge');
+  badge.className = urgent ? 'badge badge--bradskande' : 'badge badge--ohanterad';
+  badge.textContent = urgent ? 'BRÅDSKANDE' : 'OHANTERAD';
+
+  // Deadline tag
+  const dtag = document.getElementById('deadlineTag');
+  const cls  = days <= 7 ? 'deadline-tag--urgent' : days <= 21 ? 'deadline-tag--soon' : 'deadline-tag--normal';
+  dtag.className = `deadline-tag ${cls}`;
+  dtag.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> ${fmtDate(row.deadline)} &nbsp;·&nbsp; <strong>${days} dagar</strong>`;
+
+  document.getElementById('cardTitle').textContent   = row.titel;
+  document.getElementById('cardSubText').textContent = row.bestallare;
+
+  // Meta pills
+  document.getElementById('metaRow').innerHTML = `
+    <span class="meta-pill meta-pill--value">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      ${row.varde}
+    </span>
+    ${row.ramavtal ? `<span class="meta-pill meta-pill--ramavtal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg> Ramavtal</span>` : ''}
+    <span class="meta-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg> ${row.forfarande}</span>
+    <span class="meta-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg> ${row.plats}</span>
+  `;
+
+  // Bransch tags
+  const branschBlock1 = document.getElementById('branschBlock');
+  branschBlock1.innerHTML = row.bransch && row.bransch.length
+    ? `<div class="bransch-row">${row.bransch.map(b=>`<span class="bransch-tag">${b}</span>`).join('')}</div>` : '';
+
+  // Description
+  const descBlock1 = document.getElementById('descBlock');
+  descBlock1.innerHTML = row.beskrivning
+    ? `<p class="card-desc">${row.beskrivning}</p>` : '';
+
+  // Existing bids
+  renderExistingBids(row.bestallare, 'existingBidsBlock');
+
+  // AE row
+  const aeOpts = ['Stockholm','Stockholm anläggning','Mälardalen','Göteborg','Jönköping','Malmö','Halmstad','Uppsala','Umeå','Luleå'];
+  document.getElementById('aeRowBlock').innerHTML = `
+    <div class="ae-row">
+      <label for="aeSelect">AE-kontor:</label>
+      <select class="ae-select" id="aeSelect">
+        <option value="">Välj AE-kontor…</option>
+        ${aeOpts.map(o => `<option${o===row.ae?' selected':''}>${o}</option>`).join('')}
+      </select>
+    </div>
+  `;
+
+  // Action buttons
+  document.getElementById('actionRow').className = 'action-row';
+  document.getElementById('actionRow').innerHTML = `
+    <button class="action-btn btn-no"  onclick="decide(false)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      Nej, hoppa över
+    </button>
+    <button class="action-btn btn-yes" onclick="decide(true)">
+      Ja, lägg till
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20,6 9,17 4,12"/></svg>
+    </button>
+  `;
+
+  document.getElementById('keyHintLeft').textContent  = 'Hoppa över';
+  document.getElementById('keyHintRight').textContent = 'Lägg till';
+}
+
+// ─── POPULATE PHASE 2 CARD ───
+function populatePhase2(row) {
+  document.getElementById('cardBadge').className = 'badge badge--tilldelad';
+  document.getElementById('cardBadge').textContent = 'TILLDELAD';
+  document.getElementById('deadlineTag').innerHTML = '';
+
+  document.getElementById('cardTitle').textContent   = row.titel;
+  document.getElementById('cardSubText').textContent = row.bestallare;
+
+  document.getElementById('metaRow').innerHTML = `
+    ${row.vinnare !== '—' ? `<span class="meta-pill meta-pill--winner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+      ${row.vinnare}
+    </span>` : ''}
+    ${row.tilldeltVarde !== '—' ? `<span class="meta-pill meta-pill--value">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      ${row.tilldeltVarde}
+    </span>` : ''}
+    <span class="meta-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg> ${row.plats}</span>
+  `;
+
+  // Bransch tags
+  const branschBlock2 = document.getElementById('branschBlock');
+  branschBlock2.innerHTML = row.bransch && row.bransch.length
+    ? `<div class="bransch-row">${row.bransch.map(b=>`<span class="bransch-tag">${b}</span>`).join('')}</div>` : '';
+
+  document.getElementById('descBlock').innerHTML = '';
+
+  const matches = getMatches(row.bestallare);
+  if (matches.length > 0) {
+    renderMatchHighlight(matches, 'existingBidsBlock');
+  } else {
+    document.getElementById('existingBidsBlock').style.display = 'none';
+    document.getElementById('existingBidsBlock').innerHTML = '';
+  }
+
+  document.getElementById('aeRowBlock').innerHTML = '';
+
+  // Action: 3-option outcome or simple no-match skip
+  if (matches.length > 0) {
+    document.getElementById('actionRow').className = 'action-row three-col';
+    document.getElementById('actionRow').innerHTML = `
+      <button class="action-btn btn-no btn-sm" onclick="decideP2('ej')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        Ej erhållet
+      </button>
+      <button class="action-btn btn-warn btn-sm" onclick="decideP2('avvaktar')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+        Avvaktar
+      </button>
+      <button class="action-btn btn-yes btn-sm" onclick="decideP2('erhallet')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+        Erhållet!
+      </button>
+    `;
+    document.getElementById('keyHintLeft').textContent  = 'Ej erhållet';
+    document.getElementById('keyHintRight').textContent = 'Erhållet';
+  } else {
+    document.getElementById('actionRow').className = 'action-row';
+    document.getElementById('actionRow').innerHTML = `
+      <button class="action-btn btn-neutral" onclick="decideP2('skip')">
+        Ingen matchning, hoppa över
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9,18 15,12 9,6"/></svg>
+      </button>
+    `;
+    document.getElementById('actionRow').style.gridTemplateColumns = '1fr';
+    document.getElementById('keyHintLeft').textContent  = '';
+    document.getElementById('keyHintRight').textContent = 'Hoppa över';
+  }
+}
+
+// ─── POPULATE PHASE 3 CARD ───
+function populatePhase3(row) {
+  document.getElementById('cardBadge').className = 'badge badge--avbruten';
+  document.getElementById('cardBadge').textContent = 'AVBRUTEN';
+  document.getElementById('deadlineTag').innerHTML = '';
+
+  document.getElementById('cardTitle').textContent   = row.titel;
+  document.getElementById('cardSubText').textContent = row.bestallare;
+
+  document.getElementById('metaRow').innerHTML = `
+    <span class="meta-pill meta-pill--cancelled">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      Upphandling avbruten
+    </span>
+    <span class="meta-pill meta-pill--value">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      ${row.varde}
+    </span>
+    <span class="meta-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg> ${row.plats}</span>
+  `;
+
+  // Bransch tags
+  const branschBlock3 = document.getElementById('branschBlock');
+  branschBlock3.innerHTML = row.bransch && row.bransch.length
+    ? `<div class="bransch-row">${row.bransch.map(b=>`<span class="bransch-tag">${b}</span>`).join('')}</div>` : '';
+
+  // Description
+  const descBlock3 = document.getElementById('descBlock');
+  descBlock3.innerHTML = row.beskrivning
+    ? `<p class="card-desc">${row.beskrivning}</p>` : '';
+
+  const matches = getMatches(row.bestallare);
+  if (matches.length > 0) {
+    renderMatchHighlight(matches, 'existingBidsBlock');
+  } else {
+    document.getElementById('existingBidsBlock').style.display = 'none';
+    document.getElementById('existingBidsBlock').innerHTML = '';
+  }
+
+  document.getElementById('aeRowBlock').innerHTML = '';
+
+  document.getElementById('actionRow').className = 'action-row';
+  if (matches.length > 0) {
+    document.getElementById('actionRow').innerHTML = `
+      <button class="action-btn btn-neutral" onclick="decideP3(false)">
+        Inget anbud att arkivera
+      </button>
+      <button class="action-btn btn-no" onclick="decideP3(true)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="21,8 21,21 3,21 3,8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+        Arkivera matchande anbud
+      </button>
+    `;
+  } else {
+    document.getElementById('actionRow').innerHTML = `
+      <button class="action-btn btn-neutral" style="grid-column:1/-1" onclick="decideP3(false)">
+        Inget Forsen-anbud registrerat – stäng
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9,18 15,12 9,6"/></svg>
+      </button>
+    `;
+  }
+
+  document.getElementById('keyHintLeft').textContent  = 'Hoppa över';
+  document.getElementById('keyHintRight').textContent = matches.length > 0 ? 'Arkivera' : 'Stäng';
+}
+
+// ─── RENDER HELPERS ───
+function renderExistingBids(bestallare, elId) {
+  const el = document.getElementById(elId);
+  const matches = getMatches(bestallare);
+  if (matches.length === 0) { el.style.display = 'none'; el.innerHTML = ''; return; }
+
+  el.style.display = '';
+  el.innerHTML = `
+    <div class="existing-bids" style="margin-bottom:var(--sp-4)">
+      <div class="existing-bids__hdr">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        ${matches.length} befintligt anbud${matches.length > 1 ? 's' : ''} hos ${bestallare}
+      </div>
+      ${matches.map(b => `
+        <div class="existing-bid-row">
+          <span class="existing-bid-row__name" title="${b.anbudsnamn}">${b.anbudsnamn}</span>
+          <span>
+            <span class="bid-tag bid-tag--${b.status}">${b.status.toUpperCase()}</span>
+            <span class="bid-tag bid-tag--ae">${b.ae}</span>
+          </span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderMatchHighlight(matches, elId) {
+  const el = document.getElementById(elId);
+  el.style.display = '';
+  el.innerHTML = `
+    <div class="match-highlight">
+      <div class="match-highlight__hdr">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20,6 9,17 4,12"/></svg>
+        ${matches.length} Forsen-anbud matchade – uppdatera utfall
+      </div>
+      ${matches.map(b => `
+        <div class="match-row">
+          <span class="match-row__name" title="${b.anbudsnamn}">${b.anbudsnamn}</span>
+          <span>
+            <span class="bid-tag bid-tag--${b.status}">${b.status.toUpperCase()}</span>
+            <span class="bid-tag bid-tag--ae">${b.ae}</span>
+          </span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ─── PROGRESS ───
+function updateProgress(data, colorClass) {
+  const total = data.length;
+  const done  = idx;
+  document.getElementById('progressFill').className = `progress-fill ${colorClass}`;
+  document.getElementById('progressFill').style.width = (done / total * 100) + '%';
+  document.getElementById('progressLabel').innerHTML =
+    `<strong>${Math.min(idx + 1, total)}</strong> av <strong>${total}</strong>`;
+  document.getElementById('progressRemaining').textContent = `${total - done} kvar`;
+  document.getElementById('ghost1').classList.toggle('hide', (total - done) <= 1);
+  document.getElementById('ghost2').classList.toggle('hide', (total - done) <= 2);
+}
+
+// ─── ANIMATE CARD ───
+function animateCard(direction, cb) {
+  if (isAnimating) return;
+  isAnimating = true;
+  const card  = document.getElementById('mainCard');
+  const flash = document.getElementById('cardFlash');
+
+  const exitCls  = direction === 'yes' ? 'exit-yes' : direction === 'no' ? 'exit-no' : 'exit-neutral';
+  const flashCls = direction === 'yes' ? 'yes' : direction === 'no' ? 'no' : 'teal';
+  const glowCls  = direction === 'yes' ? 'glow-yes' : direction === 'no' ? 'glow-no' : 'glow-teal';
+
+  flash.className = `card-flash ${flashCls}`;
+  card.classList.add(glowCls);
+  setTimeout(() => card.classList.add(exitCls), 80);
+
+  setTimeout(() => {
+    card.className = 'procurement-card';
+    flash.className = 'card-flash';
+    cb();
+    card.classList.add('enter-card');
+    setTimeout(() => card.classList.remove('enter-card'), 450);
+    isAnimating = false;
+  }, 520);
+}
+
+// ─── PHASE 1 DECIDE ───
+function decide(accept) {
+  if (isAnimating) return;
+  if (accept) {
+    const sel = document.getElementById('aeSelect');
+    if (!sel || !sel.value) {
+      sel.classList.add('shake');
+      setTimeout(() => sel.classList.remove('shake'), 400);
+      return;
+    }
+  }
+
+  animateCard(accept ? 'yes' : 'no', () => {
+    if (accept) {
+      stats.p1added++;
+      document.getElementById('ctrAddedNum').textContent = stats.p1added;
+      bumpCounter(document.getElementById('ctrAdded'));
+      showToast(`Lagd till — ${nyaUpphandlingar[idx].bestallare}`, 'success');
+    } else {
+      stats.p1skipped++;
+    }
+    idx++;
+    if (idx >= nyaUpphandlingar.length) {
+      showPhaseTransition(1);
+    } else {
+      populatePhase1(nyaUpphandlingar[idx]);
+      updateProgress(nyaUpphandlingar, 'progress-fill--phase1');
+    }
+  });
+}
+
+// ─── PHASE 2 DECIDE ───
+function decideP2(outcome) {
+  if (isAnimating) return;
+  const row = tilldelningar[idx];
+  const matches = getMatches(row.bestallare);
+  const dir = outcome === 'erhallet' ? 'yes' : outcome === 'skip' ? 'neutral' : 'no';
+
+  animateCard(dir, () => {
+    if (outcome !== 'skip') {
+      const labels = { ej: 'Ej erhållet', avvaktar: 'Avvaktar svar', erhallet: 'ERHÅLLET!' };
+      stats.p2updated++;
+      document.getElementById('ctrUpdatedNum').textContent = stats.p2updated;
+      bumpCounter(document.getElementById('ctrUpdated'));
+      showToast(`${row.bestallare}: ${labels[outcome] || ''}`, outcome === 'erhallet' ? 'success' : 'teal');
+    } else {
+      stats.p2skipped++;
+    }
+    idx++;
+    if (idx >= tilldelningar.length) {
+      showPhaseTransition(2);
+    } else {
+      populatePhase2(tilldelningar[idx]);
+      updateProgress(tilldelningar, 'progress-fill--phase2');
+    }
+  });
+}
+
+// ─── PHASE 3 DECIDE ───
+function decideP3(archive) {
+  if (isAnimating) return;
+  const row = avbrutna[idx];
+
+  animateCard(archive ? 'no' : 'neutral', () => {
+    if (archive) {
+      stats.p3archived++;
+      document.getElementById('ctrArchivedNum').textContent = stats.p3archived;
+      document.getElementById('ctrArchived').style.display = '';
+      bumpCounter(document.getElementById('ctrArchived'));
+      showToast(`Anbud arkiverat — ${row.bestallare}`, 'archive');
+    } else {
+      stats.p3skipped++;
+    }
+    idx++;
+    if (idx >= avbrutna.length) {
+      showCompletion();
+    } else {
+      populatePhase3(avbrutna[idx]);
+      updateProgress(avbrutna, 'progress-fill--phase3');
+    }
+  });
+}
+
+// ─── KEYBOARD ───
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'Enter') {
+    if (phase === 1) decide(true);
+    else if (phase === 2) { const m = getMatches(tilldelningar[idx]?.bestallare); decideP2(m.length > 0 ? 'erhallet' : 'skip'); }
+    else if (phase === 3) decideP3(getMatches(avbrutna[0]?.bestallare).length > 0);
+  }
+  if (e.key === 'ArrowLeft' || e.key === 'Backspace') {
+    if (phase === 1) decide(false);
+    else if (phase === 2) decideP2('ej');
+    else if (phase === 3) decideP3(false);
+  }
+});
+
+// ─── PHASE TRANSITIONS ───
+function showPhaseTransition(fromPhase) {
+  document.getElementById('progressWrap').style.display    = 'none';
+  document.getElementById('cardStackWrapper').style.display = 'none';
+  document.getElementById('actionRow').style.display       = 'none';
+
+  setTabDone(fromPhase);
+  if (fromPhase === 1) {
+    document.getElementById('t1added').textContent   = stats.p1added;
+    document.getElementById('t1skipped').textContent = stats.p1skipped;
+    document.getElementById('t1sub').textContent     = `Du lade till ${stats.p1added} upphandling${stats.p1added !== 1 ? 'ar' : ''} i Anbudsregistret och överhoppade ${stats.p1skipped}.`;
+    document.getElementById('transitionP1P2').classList.add('show');
+  } else if (fromPhase === 2) {
+    document.getElementById('t2updated').textContent = stats.p2updated;
+    document.getElementById('t2skipped').textContent = stats.p2skipped;
+    document.getElementById('t2sub').textContent     = `Du uppdaterade utfall för ${stats.p2updated} anbud. ${stats.p2skipped} tilldelningar saknade matchning i registret.`;
+    document.getElementById('transitionP2P3').classList.add('show');
+  }
+}
+
+function showCompletion() {
+  document.getElementById('progressWrap').style.display    = 'none';
+  document.getElementById('cardStackWrapper').style.display = 'none';
+  document.getElementById('actionRow').style.display       = 'none';
+  setTabDone(3);
+
+  document.getElementById('tallAdded').textContent   = stats.p1added;
+  document.getElementById('tallUpdated').textContent = stats.p2updated;
+  document.getElementById('tallArchived').textContent = stats.p3archived;
+  document.getElementById('tallSub').textContent = `Pabliq-bevakningen 2026-02-16 är nu fullt behandlad. Anbudsregistret har uppdaterats.`;
+  document.getElementById('completionAll').classList.add('show');
+}
+
+function setTabDone(n) {
+  document.getElementById('tab' + n).className = 'phase-tab done';
+}
+function setTabActive(n) {
+  for (let i=1;i<=3;i++) {
+    const t = document.getElementById('tab'+i);
+    if (i < n) t.className = 'phase-tab done';
+    else if (i === n) t.className = 'phase-tab active';
+    else t.className = 'phase-tab';
+  }
+}
+
+function startPhase(n) {
+  phase = n; idx = 0;
+  // Hide transitions
+  document.querySelectorAll('.phase-transition').forEach(el => el.classList.remove('show'));
+
+  // Show card area
+  document.getElementById('progressWrap').style.display     = '';
+  document.getElementById('cardStackWrapper').style.display  = '';
+  document.getElementById('actionRow').style.display        = '';
+
+  setTabActive(n);
+
+  if (n === 2) {
+    document.getElementById('progressFill').className = 'progress-fill progress-fill--phase2';
+    populatePhase2(tilldelningar[0]);
+    updateProgress(tilldelningar, 'progress-fill--phase2');
+  } else if (n === 3) {
+    document.getElementById('progressFill').className = 'progress-fill progress-fill--phase3';
+    populatePhase3(avbrutna[0]);
+    updateProgress(avbrutna, 'progress-fill--phase3');
+  }
+
+  const card = document.getElementById('mainCard');
+  card.className = 'procurement-card enter-card';
+  setTimeout(() => card.classList.remove('enter-card'), 450);
+}
+
+function restartAll() {
+  phase = 1; idx = 0;
+  stats.p1added = stats.p1skipped = stats.p2updated = stats.p2skipped = stats.p3archived = stats.p3skipped = 0;
+  document.getElementById('ctrAddedNum').textContent   = 0;
+  document.getElementById('ctrUpdatedNum').textContent = 0;
+  document.getElementById('ctrArchivedNum').textContent = 0;
+  document.getElementById('ctrArchived').style.display = 'none';
+
+  document.querySelectorAll('.phase-transition').forEach(el => el.classList.remove('show'));
+  document.getElementById('progressWrap').style.display    = '';
+  document.getElementById('cardStackWrapper').style.display = '';
+  document.getElementById('actionRow').style.display       = '';
+  setTabActive(1);
+
+  populatePhase1(nyaUpphandlingar[0]);
+  updateProgress(nyaUpphandlingar, 'progress-fill--phase1');
+
+  const card = document.getElementById('mainCard');
+  card.className = 'procurement-card enter-card';
+  setTimeout(() => card.classList.remove('enter-card'), 450);
+}
+
+function goToRegister() {
+  window.location.href = '../Anbudsregistret/anbudsregistret.html';
+}
+
+// ─── JUMP TO ANY PHASE (tab click) ───
+function jumpToPhase(n) {
+  if (n === phase) return; // already here
+
+  // Hide any open transition screens
+  document.querySelectorAll('.phase-transition').forEach(el => el.classList.remove('show'));
+
+  // Mark skipped phases as done
+  for (let i = 1; i < n; i++) setTabDone(i);
+
+  startPhase(n);
+}
+
+// ─── TOAST ───
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.className = `toast show toast--${type}`;
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ─── INIT ───
+phase = 1;
+populatePhase1(nyaUpphandlingar[0]);
+updateProgress(nyaUpphandlingar, 'progress-fill--phase1');
+</script>
+</body>
+</html>
